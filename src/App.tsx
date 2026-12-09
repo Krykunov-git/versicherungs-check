@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
+import EmailCopy from './components/EmailCopy'
+import Review from './components/Review'
 import Progress from './components/Progress'
 import Question from './components/Question'
 import Results from './components/Results'
 import { questions } from './questions'
+import { useSubmission } from './useSubmission'
 
 export default function App() {
   const [index, setIndex] = useState(0)
@@ -11,7 +14,13 @@ export default function App() {
   const [progressBeforeAdvance, setProgressBeforeAdvance] = useState<number | null>(null)
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const timer = useRef<number | null>(null)
-  const finished = index === questions.length
+  const [copy, setCopy] = useState<boolean | null>(null)
+  const [email, setEmail] = useState('')
+  const [editing, setEditing] = useState(false)
+  const total = questions.length + 1
+  const reviewing = index === total
+  const mail = useSubmission(reviewing)
+  const answered = Object.keys(answers).length + (copy !== null ? 1 : 0)
 
   function cancelAdvance() {
     if (timer.current !== null) window.clearTimeout(timer.current)
@@ -22,19 +31,20 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [index])
+  }, [index, mail.outcome])
 
   function choose(answer: string) {
     if (timer.current !== null) return
     const id = questions[index].id
     setAnswers(previous => ({ ...previous, [id]: answer }))
-    setProgressBeforeAdvance(Object.keys(answers).length)
+    setProgressBeforeAdvance(answered)
     setDirection('forward')
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     timer.current = window.setTimeout(() => {
       timer.current = null
       setProgressBeforeAdvance(null)
-      setIndex(previous => previous + 1)
+      setIndex(previous => editing ? total : previous + 1)
+      setEditing(false)
     }, reduceMotion ? 0 : 240)
   }
 
@@ -45,8 +55,32 @@ export default function App() {
     setIndex(previous => Math.max(0, previous - 1))
   }
 
+  function openReview() {
+    setEditing(false)
+    setIndex(total)
+  }
+
+  function chooseCopy(value: boolean) {
+    setCopy(value)
+    if (!value) {
+      setEmail('')
+      openReview()
+    }
+  }
+
+  function editAnswer(questionIndex: number) {
+    setEditing(true)
+    setDirection('back')
+    mail.onToken('')
+    setIndex(questionIndex)
+  }
+
   function restart() {
     setAnswers({})
+    setCopy(null)
+    setEmail('')
+    setEditing(false)
+    mail.reset()
     setDirection('back')
     setIndex(0)
   }
@@ -67,10 +101,18 @@ export default function App() {
               <span className="brand-legal">GmbH &amp; Co. KG</span>
             </div>
           </div>
-          <Progress step={Math.min(index + 1, questions.length)} total={questions.length}
-            answered={progressBeforeAdvance ?? Object.keys(answers).length} finished={finished} />
+          <Progress step={Math.min(index + 1, total)} total={total}
+            answered={progressBeforeAdvance ?? answered} finished={reviewing} />
         </header>
-        {finished ? <Results answers={answers} onRestart={restart} onBack={goBack} /> :
+        {mail.outcome ? <Results outcome={mail.outcome} onRestart={restart} /> :
+          reviewing ? <Review answers={answers} copy={copy === true} email={email.trim()}
+            config={mail.config} configError={mail.configError} busy={mail.busy} attempted={mail.attempted}
+            error={mail.error} token={mail.token} widgetVersion={mail.widgetVersion} verificationError={mail.verificationError}
+            onToken={mail.onToken} onVerificationError={mail.onVerificationError} onRetryVerification={mail.retryVerification}
+            onRetryConfig={mail.retryConfig} onEdit={editAnswer}
+            onSubmit={() => { void mail.submit({ answers, copy: copy === true, email: copy ? email.trim() : '' }) }} /> :
+          index === questions.length ? <EmailCopy copy={copy} email={email} onChoose={chooseCopy}
+            onEmail={setEmail} onContinue={openReview} onBack={goBack} /> :
           <Question index={index} selected={answers[questions[index].id]} pending={progressBeforeAdvance !== null}
             direction={direction} onChoose={choose} onBack={goBack} />}
         <footer className="survey-footer">
@@ -80,7 +122,7 @@ export default function App() {
             <path d="M0 78C163 82 291 86 377 61S535 20 640 46V84H0Z" fill="#082D50" />
           </svg>
         </footer>
-        <p className="privacy"><LockKeyhole size={14} aria-hidden="true" /> Deine Antworten bleiben in diesem Browser.</p>
+        {!mail.outcome && <p className="privacy"><LockKeyhole size={14} aria-hidden="true" /> Deine Antworten bleiben bis zum Absenden in diesem Browser.</p>}
       </main>
     </div>
   )

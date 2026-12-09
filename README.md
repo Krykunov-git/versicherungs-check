@@ -28,3 +28,26 @@ MIT, siehe [LICENSE](LICENSE).
 ### Cloudflare Pages
 
 Für die Veröffentlichung das Git-Repository mit Cloudflare Pages verbinden und `npm run build` als Build-Befehl sowie `dist` als Ausgabeverzeichnis angeben. Alternativ den Inhalt von `dist` per Direct Upload bereitstellen. Die Umfrage ist unter `/` erreichbar. Cloudflare Pages leitet `/versicherung-demo.html` auf `/versicherung-demo` um.
+
+### E-Mail-Versand auf Cloudflare Pages
+
+Der statische GitHub-Pages-Build läuft im Demomodus. Für den echten Versand ein **Git-integriertes Cloudflare-Pages-Projekt** aus dem Repository erstellen, die Build-Einstellungen oben verwenden und `functions/` im Projektstamm belassen. Nur `dist` per Drag-and-drop hochzuladen stellt die Serverfunktion nicht bereit.
+
+1. Eine D1-Datenbank erstellen, `db/schema.sql` darauf anwenden und die Datenbank im Pages-Projekt als `SUBMISSIONS_DB` binden. Beispiel: `npx wrangler d1 execute <datenbankname> --remote --file=db/schema.sql`.
+2. Eine Absenderdomain in Resend verifizieren und einen auf diese Domain beschränkten Sendeschlüssel erstellen. Ein Turnstile-Widget für den veröffentlichten Hostnamen einrichten.
+3. Die folgenden Werte im Pages-Projekt für die Produktionsumgebung hinterlegen. Die als geheim markierten Werte verschlüsselt als **Secrets** hinterlegen.
+4. Erneut bereitstellen und den echten Versand zunächst mit einem freigegebenen Testpostfach prüfen.
+
+| Variable | Wert |
+| --- | --- |
+| `SUBMISSION_MODE` | `live` aktiviert den Versand bei vollständiger Konfiguration. |
+| `ADVISOR_EMAIL` | Empfängeradresse der Versicherungsberatung. |
+| `MAIL_FROM_EMAIL` | Absenderadresse auf der verifizierten Resend-Domain. |
+| `MAIL_LOGO_URL` | Freigegebene öffentliche HTTPS-Adresse des Rufima-Logos, vorzugsweise PNG. |
+| `PRIVACY_URL` | Öffentliche HTTPS-Adresse der freigegebenen Datenschutzerklärung. |
+| `RESEND_API_KEY` | Resend-Sendeschlüssel, geheim. |
+| `TURNSTILE_SITE_KEY` | Öffentlicher Turnstile-Sitekey. |
+| `TURNSTILE_SECRET_KEY` | Turnstile-Secret, geheim. |
+| `SUBMISSION_HASH_SECRET` | Zufälliges serverseitiges Geheimnis, mindestens 32 Zeichen, beispielsweise mit `openssl rand -hex 32`. |
+
+Vor der Aktivierung den tatsächlichen Verarbeitungsablauf einschließlich Resend und Cloudflare Turnstile mit der freigegebenen Datenschutzerklärung abgleichen. Im Demomodus erfolgt kein Versand. D1 speichert keine Antworten oder E-Mail-Adressen im Klartext. Bei späteren Anfragen werden alte technische Versandnachweise nach 30 Tagen und Rate-Limit-Einträge aus abgelaufenen Zeitfenstern entfernt. Für fehlgeschlagene Anfragen besteht ein Wiederholungsfenster von 23 Stunden. Ein bereits bestätigter Teilversand wird nicht wiederholt. Die Anzeige nach erfolgreichem Versand setzt die Annahme durch Resend voraus, eine Zustellung im Posteingang wird dadurch nicht garantiert.
