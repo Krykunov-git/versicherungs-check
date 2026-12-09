@@ -1,12 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { ArrowLeft, House, Info, RotateCcw, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowLeft, Info, RotateCcw } from 'lucide-react'
 import { questions } from '../questions'
-
-const categories = [
-  { label: 'Berufsunfähigkeit', icon: Wallet },
-  { label: 'Private Haftpflicht', icon: ShieldCheck },
-  { label: 'Hausrat', icon: House },
-]
 
 export default function Results({ answers, onRestart, onBack }: {
   answers: Record<string, string>; onRestart: () => void; onBack: () => void
@@ -26,15 +20,11 @@ export default function Results({ answers, onRestart, onBack }: {
         <h1 id="result-title" tabIndex={-1} ref={heading}>Vielen Dank!</h1>
         <p>Du hast alle Fragen erfolgreich beantwortet.</p>
       </div>
-      <h2>Deine persönliche Versicherungsübersicht.</h2>
-      <div className="demo-note"><Info size={19} aria-hidden="true" /><p>Dies ist eine Demonstration und keine individuelle Versicherungsempfehlung. Die Kategorien sind Beispiele.</p></div>
-      <ul className="categories" aria-label="Beispielkategorien">
-        {categories.map(({ label, icon: Icon }) => <li key={label}><Icon size={19} aria-hidden="true" />{label}</li>)}
-      </ul>
-      <h3>Deine Antworten</h3>
+      <h2>Deine Antworten</h2>
       <dl className="summary">
         {questions.map(({ id, summary }) => <div key={id}><dt>{summary}</dt><dd>{answers[id]}</dd></div>)}
       </dl>
+      <div className="demo-note"><Info size={19} aria-hidden="true" /><p>Dies ist eine Demonstration und keine individuelle Versicherungsempfehlung.</p></div>
       <div className="result-actions">
         <button className="back-button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" /> Zurück</button>
         <button className="restart-button" onClick={onRestart}><RotateCcw size={17} aria-hidden="true" /> Neu starten</button>

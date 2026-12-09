@@ -1,6 +1,6 @@
 # Versicherungs-Check
 
-Interaktive Demo mit zehn Fragen und einer Zusammenfassung. Die Beispielkategorien sind für alle Antworten gleich. Die Anwendung verarbeitet Antworten ausschließlich im Arbeitsspeicher des Browsers.
+Interaktive Demo mit zehn Fragen und einer Zusammenfassung. Die Anwendung verarbeitet Antworten ausschließlich im Arbeitsspeicher des Browsers.
 
 ## Lokal starten
 
@@ -13,7 +13,7 @@ Der lokale Server gibt seine Adresse im Terminal aus. Mit `npm run build` lässt
 
 ## Fragen bearbeiten
 
-Fragen, Kurzbezeichnungen, Antwortoptionen und Icons stehen in `src/questions.ts`. Die Beispielkategorien sind in `src/components/Results.tsx` definiert.
+Fragen, Kurzbezeichnungen, Antwortoptionen und Icons stehen in `src/questions.ts`.
 
 ## Veröffentlichung
 
@@ -24,3 +24,7 @@ Für GitHub Pages in den Repository-Einstellungen unter **Pages → Source** die
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE).
+
+### Cloudflare Pages
+
+Für die Veröffentlichung das Git-Repository mit Cloudflare Pages verbinden und `npm run build` als Build-Befehl sowie `dist` als Ausgabeverzeichnis angeben. Alternativ den Inhalt von `dist` per Direct Upload bereitstellen. Die Umfrage ist unter `/` erreichbar. Cloudflare Pages leitet `/versicherung-demo.html` auf `/versicherung-demo` um.

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { LockKeyhole, ShieldCheck } from 'lucide-react'
+import { LockKeyhole } from 'lucide-react'
+import Progress from './components/Progress'
 import Question from './components/Question'
 import Results from './components/Results'
 import { questions } from './questions'
@@ -7,7 +8,7 @@ import { questions } from './questions'
 export default function App() {
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
-  const [pending, setPending] = useState(false)
+  const [progressBeforeAdvance, setProgressBeforeAdvance] = useState<number | null>(null)
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const timer = useRef<number | null>(null)
   const finished = index === questions.length
@@ -27,19 +28,19 @@ export default function App() {
     if (timer.current !== null) return
     const id = questions[index].id
     setAnswers(previous => ({ ...previous, [id]: answer }))
-    setPending(true)
+    setProgressBeforeAdvance(Object.keys(answers).length)
     setDirection('forward')
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     timer.current = window.setTimeout(() => {
       timer.current = null
-      setPending(false)
+      setProgressBeforeAdvance(null)
       setIndex(previous => previous + 1)
-    }, reduceMotion ? 0 : 155)
+    }, reduceMotion ? 0 : 240)
   }
 
   function goBack() {
     cancelAdvance()
-    setPending(false)
+    setProgressBeforeAdvance(null)
     setDirection('back')
     setIndex(previous => Math.max(0, previous - 1))
   }
@@ -52,20 +53,34 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="site-header">
-        <div className="header-inner flex items-center justify-between gap-3">
-          <div className="brand flex items-center gap-3">
-            <span className="brand-icon"><ShieldCheck size={23} strokeWidth={1.8} aria-hidden="true" /></span>
-            <span>Versicherungs<span className="brand-accent">-Check</span></span>
+      <main className="main-content">
+        <header className="survey-hero">
+          <svg className="hero-waves" viewBox="0 0 640 215" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 104C124 178 245 22 367 50S518 169 640 76V215H0Z" fill="#22B6E9" fillOpacity=".08" />
+            <path d="M0 173C167 198 220 49 393 99S553 199 640 133V215H0Z" fill="#007DBD" fillOpacity=".26" />
+            <path d="M0 197C121 213 251 154 337 158S514 221 640 161V215H0Z" fill="#22B6E9" fillOpacity=".12" />
+          </svg>
+          <div className="brand">
+            <img className="brand-mark" src={`${import.meta.env.BASE_URL}rufima-mark.svg`} alt="" />
+            <div className="brand-wordmark">
+              <span className="brand-name">rufima</span>
+              <span className="brand-legal">GmbH &amp; Co. KG</span>
+            </div>
           </div>
-          <span className="demo-badge"><span aria-hidden="true" />Demo</span>
-        </div>
-      </header>
-      <main className={finished ? 'main-content main-results' : 'main-content'}>
+          <Progress step={Math.min(index + 1, questions.length)} total={questions.length}
+            answered={progressBeforeAdvance ?? Object.keys(answers).length} finished={finished} />
+        </header>
         {finished ? <Results answers={answers} onRestart={restart} onBack={goBack} /> :
-          <Question index={index} selected={answers[questions[index].id]} pending={pending}
+          <Question index={index} selected={answers[questions[index].id]} pending={progressBeforeAdvance !== null}
             direction={direction} onChoose={choose} onBack={goBack} />}
-        <p className="privacy"><LockKeyhole size={14} aria-hidden="true" /> Deine Antworten bleiben auf diesem Gerät.</p>
+        <footer className="survey-footer">
+          <svg viewBox="0 0 640 84" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 69C157 72 220 58 299 34S545-13 640 17V84H0Z" fill="#22B6E9" />
+            <path d="M0 74C177 84 247 72 335 46S522 1 640 33V84H0Z" fill="#007DBD" />
+            <path d="M0 78C163 82 291 86 377 61S535 20 640 46V84H0Z" fill="#082D50" />
+          </svg>
+        </footer>
+        <p className="privacy"><LockKeyhole size={14} aria-hidden="true" /> Deine Antworten bleiben in diesem Browser.</p>
       </main>
     </div>
   )
