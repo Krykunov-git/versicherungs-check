@@ -13,7 +13,7 @@ const messages: Record<string, string> = {
   conflict: 'Diese Anfrage konnte nicht erneut versendet werden. Bitte wende dich an die Versicherungsberatung.',
 }
 
-export function useSubmission(reviewing: boolean) {
+export function useSubmission() {
   const [config, setConfig] = useState<SubmissionConfig>()
   const [configError, setConfigError] = useState(false)
   const [configVersion, setConfigVersion] = useState(0)
@@ -28,7 +28,6 @@ export function useSubmission(reviewing: boolean) {
   const sending = useRef(false)
 
   useEffect(() => {
-    if (!reviewing) return
     const controller = new AbortController()
     setConfigError(false)
     void (async () => {
@@ -54,7 +53,7 @@ export function useSubmission(reviewing: boolean) {
       }
     })()
     return () => controller.abort()
-  }, [reviewing, configVersion])
+  }, [configVersion])
 
   const onToken = useCallback((value: string) => {
     setToken(value)

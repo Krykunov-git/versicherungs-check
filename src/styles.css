@@ -257,3 +257,22 @@ h1 {
 .verification-widget { margin-top: 10px; }
 .submission-spinner { animation: submission-spin 850ms linear infinite; }
 @keyframes submission-spin { to { transform: rotate(360deg); } }
+
+.progress-category {
+  color: #e2f1ff; text-align: center; font-size: 13px; font-weight: 650;
+}
+.question-input-wrap { position: relative; }
+.question-input-wrap:has(> span) input { padding-right: 45px; }
+.question-input-wrap > span {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--color-muted); font-weight: 700; pointer-events: none;
+}
+.question-form input[type="range"] {
+  min-height: 44px; padding: 0; border: 0; background: transparent; accent-color: var(--color-blue);
+}
+.question-shortcut { min-height: 44px; margin-block: 4px; }
+.bu-demo-label { padding: 5px 16px 0; color: white; font-size: 12px; text-align: center; }
+@media (max-height: 660px) {
+  .progress-category { font-size: 12px; line-height: 1.2; }
+  .progress { gap: 3px; }
+}

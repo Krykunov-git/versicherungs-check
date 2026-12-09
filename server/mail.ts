@@ -1,4 +1,4 @@
-import { questions } from '../src/questions'
+import { activeAnswerFields, formatAnswer } from '../src/questions'
 import { copyLabel, copyQuestion, type Submission } from '../src/submission'
 
 const escape = (text: string) => text.replace(/[&<>"']/g, character =>
@@ -9,7 +9,7 @@ export function buildMail(submission: Submission, date: number, logoUrl: string,
     dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Berlin',
   }).format(date)
   const title = customer ? 'Deine Antworten zum Versicherungs-Check' : 'Neue Versicherungsanfrage – Rufima'
-  const rows = questions.map(({ id, title }) => [title, submission.answers[id]])
+  const rows = activeAnswerFields(submission.answers).map(({ id, title }) => [title, formatAnswer(id, submission.answers[id])])
   rows.push([copyQuestion, copyLabel(submission.copy)])
   if (!customer && submission.copy) rows.push(['E-Mail für die Kopie', submission.email])
 

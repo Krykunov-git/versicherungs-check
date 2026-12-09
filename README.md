@@ -1,6 +1,6 @@
 # Versicherungs-Check
 
-Interaktive Demo mit zehn Fragen und einer Zusammenfassung. Die Anwendung verarbeitet Antworten ausschließlich im Arbeitsspeicher des Browsers.
+Interaktive Demo zur Berufsunfähigkeitsversicherung mit 16 oder 17 Fragen und einer Zusammenfassung. Die Anwendung verarbeitet Antworten ausschließlich im Arbeitsspeicher des Browsers.
 
 ## Lokal starten
 
@@ -40,7 +40,8 @@ Der statische GitHub-Pages-Build läuft im Demomodus. Für den echten Versand ei
 
 | Variable | Wert |
 | --- | --- |
-| `SUBMISSION_MODE` | `live` aktiviert den Versand bei vollständiger Konfiguration. |
+| `SUBMISSION_MODE` | `live` fordert den Versand an. |
+| `BU_DELIVERY_APPROVED` | Erst nach dokumentierter Freigabe des Versand- und Verarbeitungsprozesses für Gesundheitsdaten auf `true` setzen. |
 | `ADVISOR_EMAIL` | Empfängeradresse der Versicherungsberatung. |
 | `MAIL_FROM_EMAIL` | Absenderadresse auf der verifizierten Resend-Domain. |
 | `MAIL_LOGO_URL` | Freigegebene öffentliche HTTPS-Adresse des Rufima-Logos, vorzugsweise PNG. |
@@ -51,3 +52,5 @@ Der statische GitHub-Pages-Build läuft im Demomodus. Für den echten Versand ei
 | `SUBMISSION_HASH_SECRET` | Zufälliges serverseitiges Geheimnis, mindestens 32 Zeichen, beispielsweise mit `openssl rand -hex 32`. |
 
 Vor der Aktivierung den tatsächlichen Verarbeitungsablauf einschließlich Resend und Cloudflare Turnstile mit der freigegebenen Datenschutzerklärung abgleichen. Im Demomodus erfolgt kein Versand. D1 speichert keine Antworten oder E-Mail-Adressen im Klartext. Bei späteren Anfragen werden alte technische Versandnachweise nach 30 Tagen und Rate-Limit-Einträge aus abgelaufenen Zeitfenstern entfernt. Für fehlgeschlagene Anfragen besteht ein Wiederholungsfenster von 23 Stunden. Ein bereits bestätigter Teilversand wird nicht wiederholt. Die Anzeige nach erfolgreichem Versand setzt die Annahme durch Resend voraus, eine Zustellung im Posteingang wird dadurch nicht garantiert.
+
+Die BU-Checkliste erhebt personenbezogene Daten und Angaben zu Gesundheit und Freizeit. Vor dem Produktivstart muss Rufima unter anderem die Rechtsgrundlagen, Empfänger, Datenschutzhinweise, Aufbewahrung und Zugriffsrechte sowie den konkreten Versandweg für die Beratung und die optionale Kopie freigeben. Die Funktion akzeptiert Übermittlungen nur über HTTPS. HTTPS zum Dienst ersetzt keine Ende-zu-Ende-Verschlüsselung von E-Mails. Wenn eine geschützte Zustellung erforderlich ist, den genehmigten Versandweg vor der Aktivierung integrieren. Die Eingaben werden im Browser nur im Arbeitsspeicher gehalten. Die Anwendung nutzt keine Analyse-Dienste.

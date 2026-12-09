@@ -1,14 +1,27 @@
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
-import { useEffect, useRef } from 'react'
-import { questions } from '../questions'
+import {
+  ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, CalendarDays, Check, Cigarette, Dumbbell,
+  GraduationCap, Mountain, Ruler, Scale, ShieldCheck, UserRound, Users, X, type LucideIcon,
+} from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { cleanText, maximumDate, validAnswer, type Question as QuestionDefinition } from '../questions'
 
 type Props = {
-  index: number
-  selected?: string
+  question: QuestionDefinition
+  value: string
+  detail: string
+  showBack: boolean
   pending: boolean
   direction: 'forward' | 'back'
-  onChoose: (answer: string) => void
+  onDraft: (id: string, value: string) => void
+  onComplete: (answer: string, detail?: string) => void
   onBack: () => void
+}
+
+const icons: Record<string, LucideIcon> = {
+  name: UserRound, birthDate: CalendarDays, occupation: BriefcaseBusiness, trainedOccupation: BookOpen,
+  schoolDegree: BookOpen, universityDegree: GraduationCap, employment: BriefcaseBusiness, supervisesStaff: Users,
+  staffCount: Users, physicalShare: Dumbbell, commercialShare: BriefcaseBusiness, smoker: Cigarette,
+  height: Ruler, weight: Scale, dangerousHobbies: Mountain, pension: ShieldCheck,
 }
 
 function EmploymentIllustration() {
@@ -28,37 +41,96 @@ function EmploymentIllustration() {
   )
 }
 
-export default function Question({ index, selected, pending, direction, onChoose, onBack }: Props) {
-  const question = questions[index]
-  const Icon = question.icon
+export default function Question({
+  question, value, detail, showBack, pending, direction, onDraft, onComplete, onBack,
+}: Props) {
+  const Icon = icons[question.id] ?? BriefcaseBusiness
   const heading = useRef<HTMLHeadingElement>(null)
+  const field = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState('')
+  const followUp = question.kind === 'choice' && question.followUp?.value === value ? question.followUp : undefined
+  const numeric = question.kind === 'number' || question.kind === 'percent'
 
-  useEffect(() => {
-    if (index > 0 || direction === 'back') heading.current?.focus({ preventScroll: true })
-  }, [index, direction])
+  useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
+
+  function choose(answer: string) {
+    if (pending) return
+    setError('')
+    if (question.kind === 'choice' && question.followUp?.value === answer) {
+      onDraft(question.id, answer)
+    } else {
+      onComplete(answer)
+    }
+  }
+
+  function continueToNext(event: FormEvent) {
+    event.preventDefault()
+    if (pending) return
+    const answer = validAnswer(question, value)
+    const details = followUp ? cleanText(detail, followUp.max) : undefined
+    if (answer !== undefined && (!followUp || details !== undefined)) {
+      onComplete(answer, details)
+      return
+    }
+    const numberFormatter = new Intl.NumberFormat('de-DE')
+    setError(numeric
+      ? `Bitte gib einen Wert zwischen ${numberFormatter.format(question.min)} und ${numberFormatter.format(question.max)} ein.`
+      : question.kind === 'date' ? 'Bitte gib ein gültiges Geburtsdatum ein, das nicht in der Zukunft liegt.'
+        : 'Bitte fülle dieses Feld aus.')
+    field.current?.focus()
+  }
 
   return (
     <section className="survey-card" aria-labelledby="question-title">
-      <div key={question.id} className={`question-content enter-${direction}`}>
+      <div className={`question-content enter-${direction}`}>
         <div className="question-art">
           {question.id === 'employment' ? <EmploymentIllustration /> :
             <div className="question-icon"><Icon size={30} strokeWidth={1.65} aria-hidden="true" /></div>}
         </div>
         <h1 id="question-title" tabIndex={-1} ref={heading}>{question.title}</h1>
-        <div className={question.options.length === 2 ? "options options-pair" : "options"}>
-          {question.options.map(([label, OptionIcon]) => (
-            <button type="button" className="answer" key={label} aria-pressed={selected === label}
-              aria-disabled={pending || undefined} onClick={() => onChoose(label)}>
+        {question.kind === 'choice' && <div className={question.options.length === 2 ? 'options options-pair' : 'options'}>
+          {question.options.map(label => {
+            const OptionIcon = label === 'Ja' ? Check : label === 'Nein' ? X :
+              label === 'Angestellt' ? BriefcaseBusiness : UserRound
+            return <button type="button" className="answer" key={label} aria-pressed={value === label}
+              aria-disabled={pending || undefined} onClick={() => choose(label)}>
               <span className="answer-icon"><OptionIcon size={19} strokeWidth={1.75} aria-hidden="true" /></span>
               <span>{label}</span>
-              {selected === label
+              {value === label
                 ? <span className="answer-check"><Check size={16} strokeWidth={2.5} aria-hidden="true" /></span>
                 : <ArrowRight className="answer-arrow" size={17} aria-hidden="true" />}
             </button>
-          ))}
-        </div>
+          })}
+        </div>}
       </div>
-      {index > 0 && <div className="card-bottom">
+      {(question.kind !== 'choice' || followUp) &&
+        <form className={`email-form question-form${followUp ? ' enter-forward' : ''}`} onSubmit={continueToNext} noValidate>
+          {question.kind === 'percent' && <input className="question-range" type="range"
+            min={question.min} max={question.max} step={1} value={validAnswer(question, value) ?? '50'}
+            aria-label="Anteil in Prozent einstellen"
+            onChange={event => { onDraft(question.id, event.target.value); setError('') }} />}
+          {followUp && <label htmlFor="question-input">{followUp.title}</label>}
+          <div className="question-input-wrap">
+            <input id="question-input" ref={field} type={question.kind === 'date' ? 'date' : 'text'}
+              inputMode={numeric ? question.decimals ? 'decimal' : 'numeric' : undefined}
+              max={question.kind === 'date' ? maximumDate() : undefined}
+              maxLength={followUp?.max ?? (question.kind === 'text' ? question.max : numeric ? 12 : undefined)}
+              autoComplete={question.kind === 'date' ? 'bday' : question.kind === 'text' ? question.autocomplete : undefined}
+              aria-label={followUp ? undefined : numeric && question.unit ? `${question.title} (${question.unit})` : question.title}
+              aria-invalid={Boolean(error)} aria-describedby={error ? 'question-error' : undefined}
+              required value={followUp ? detail : value}
+              onChange={event => { onDraft(followUp?.id ?? question.id, event.target.value); setError('') }} />
+            {numeric && question.unit && <span aria-hidden="true">{question.unit}</span>}
+          </div>
+          {error && <p className="submission-error" id="question-error" role="alert">{error}</p>}
+          {question.kind === 'text' && question.shortcut &&
+            <button type="button" className="answer question-shortcut" onClick={() => onComplete(question.shortcut!)}>
+              <span className="answer-icon"><GraduationCap size={19} aria-hidden="true" /></span>
+              <span>{question.shortcut}</span><ArrowRight className="answer-arrow" size={17} aria-hidden="true" />
+            </button>}
+          <button type="submit" className="restart-button" disabled={pending}>Weiter <ArrowRight size={17} aria-hidden="true" /></button>
+        </form>}
+      {showBack && <div className="card-bottom">
         <button className="back-button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" /> Zurück</button>
       </div>}
     </section>

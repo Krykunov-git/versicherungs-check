@@ -5,22 +5,28 @@ import Review from './components/Review'
 import Progress from './components/Progress'
 import Question from './components/Question'
 import Results from './components/Results'
-import { questions } from './questions'
+import { activeAnswerFields, activeQuestions, completionCategory, isAnswered, questions, type Answers } from './questions'
+import { validEmail } from './submission'
 import { useSubmission } from './useSubmission'
 
 export default function App() {
-  const [index, setIndex] = useState(0)
-  const [answers, setAnswers] = useState<Record<string, string>>({})
-  const [progressBeforeAdvance, setProgressBeforeAdvance] = useState<number | null>(null)
+  const [step, setStep] = useState(questions[0].id)
+  const [answers, setAnswers] = useState<Answers>({})
+  const [drafts, setDrafts] = useState<Answers>({})
+  const [pending, setPending] = useState(false)
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const timer = useRef<number | null>(null)
   const [copy, setCopy] = useState<boolean | null>(null)
   const [email, setEmail] = useState('')
   const [editing, setEditing] = useState(false)
-  const total = questions.length + 1
-  const reviewing = index === total
-  const mail = useSubmission(reviewing)
-  const answered = Object.keys(answers).length + (copy !== null ? 1 : 0)
+  const visible = activeQuestions(answers)
+  const path = [...visible.map(question => question.id), 'copy', 'review']
+  const total = path.length - 1
+  const reviewing = step === 'review'
+  const question = visible.find(item => item.id === step)
+  const mail = useSubmission()
+  const copyReady = copy === false || (copy === true && validEmail(email.trim()))
+  const answered = visible.filter(item => isAnswered(item, answers)).length + Number(copyReady)
 
   function cancelAdvance() {
     if (timer.current !== null) window.clearTimeout(timer.current)
@@ -28,63 +34,82 @@ export default function App() {
   }
 
   useEffect(() => cancelAdvance, [])
+  useEffect(() => { window.scrollTo(0, 0) }, [step, mail.outcome])
 
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [index, mail.outcome])
-
-  function choose(answer: string) {
-    if (timer.current !== null) return
-    const id = questions[index].id
-    setAnswers(previous => ({ ...previous, [id]: answer }))
-    setProgressBeforeAdvance(answered)
-    setDirection('forward')
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    timer.current = window.setTimeout(() => {
-      timer.current = null
-      setProgressBeforeAdvance(null)
-      setIndex(previous => editing ? total : previous + 1)
-      setEditing(false)
-    }, reduceMotion ? 0 : 240)
-  }
-
-  function goBack() {
-    cancelAdvance()
-    setProgressBeforeAdvance(null)
-    setDirection('back')
-    setIndex(previous => Math.max(0, previous - 1))
+  function recordDraft(id: string, value: string) {
+    setDrafts(previous => ({ ...previous, [id]: value }))
   }
 
   function openReview() {
     setEditing(false)
-    setIndex(total)
+    setDirection('forward')
+    setStep('review')
+  }
+
+  function complete(answer: string, details?: string) {
+    if (!question || timer.current !== null) return
+    recordDraft(question.id, answer)
+    setDirection('forward')
+
+    function advance() {
+      if (!question) return
+      const next = { ...answers, [question.id]: answer }
+      if (question.kind === 'choice' && question.followUp && details !== undefined) {
+        next[question.followUp.id] = details
+      }
+      const updatedPath = activeQuestions(next)
+      const nextQuestion = editing
+        ? updatedPath.find(item => !isAnswered(item, next))
+        : updatedPath[updatedPath.findIndex(item => item.id === question.id) + 1]
+      setAnswers(next)
+      setStep(nextQuestion?.id ?? (editing && copyReady ? 'review' : 'copy'))
+      setEditing(editing && Boolean(nextQuestion))
+    }
+
+    if (question.kind === 'choice' && details === undefined) {
+      setPending(true)
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      timer.current = window.setTimeout(() => {
+        timer.current = null
+        setPending(false)
+        advance()
+      }, reduceMotion ? 0 : 240)
+    } else {
+      advance()
+    }
+  }
+
+  function goBack() {
+    cancelAdvance()
+    setPending(false)
+    setDirection('back')
+    setStep(path[Math.max(0, path.indexOf(step) - 1)])
   }
 
   function chooseCopy(value: boolean) {
     setCopy(value)
-    if (!value) {
-      setEmail('')
-      openReview()
-    }
+    if (!value) openReview()
   }
 
-  function editAnswer(questionIndex: number) {
+  function editAnswer(id: string) {
     setEditing(true)
     setDirection('back')
     mail.onToken('')
-    setIndex(questionIndex)
+    setStep(id)
   }
 
   function restart() {
     setAnswers({})
+    setDrafts({})
     setCopy(null)
     setEmail('')
     setEditing(false)
     mail.reset()
     setDirection('back')
-    setIndex(0)
+    setStep(questions[0].id)
   }
 
+  const followUpId = question?.kind === 'choice' ? question.followUp?.id : undefined
   return (
     <div className="app-shell">
       <main className="main-content">
@@ -101,8 +126,8 @@ export default function App() {
               <span className="brand-legal">GmbH &amp; Co. KG</span>
             </div>
           </div>
-          <Progress step={Math.min(index + 1, total)} total={total}
-            answered={progressBeforeAdvance ?? answered} finished={reviewing} />
+          <Progress step={Math.min(path.indexOf(step) + 1, total)} total={total}
+            answered={answered} finished={reviewing} category={question?.category ?? completionCategory} />
         </header>
         {mail.outcome ? <Results outcome={mail.outcome} onRestart={restart} /> :
           reviewing ? <Review answers={answers} copy={copy === true} email={email.trim()}
@@ -110,11 +135,20 @@ export default function App() {
             error={mail.error} token={mail.token} widgetVersion={mail.widgetVersion} verificationError={mail.verificationError}
             onToken={mail.onToken} onVerificationError={mail.onVerificationError} onRetryVerification={mail.retryVerification}
             onRetryConfig={mail.retryConfig} onEdit={editAnswer}
-            onSubmit={() => { void mail.submit({ answers, copy: copy === true, email: copy ? email.trim() : '' }) }} /> :
-          index === questions.length ? <EmailCopy copy={copy} email={email} onChoose={chooseCopy}
+            onSubmit={() => {
+              const fields = activeAnswerFields(answers)
+              const completed = Object.fromEntries(fields.map(({ id }) => [id, answers[id]]))
+              void mail.submit({ answers: completed, copy: copy === true, email: copy ? email.trim() : '' })
+            }} /> :
+          step === 'copy' ? <EmailCopy copy={copy} email={email} onChoose={chooseCopy}
             onEmail={setEmail} onContinue={openReview} onBack={goBack} /> :
-          <Question index={index} selected={answers[questions[index].id]} pending={progressBeforeAdvance !== null}
-            direction={direction} onChoose={choose} onBack={goBack} />}
+          question && <Question key={question.id} question={question}
+            value={drafts[question.id] ?? answers[question.id] ?? ''}
+            detail={followUpId ? drafts[followUpId] ?? answers[followUpId] ?? '' : ''}
+            pending={pending} showBack={step !== path[0]} direction={direction}
+            onDraft={recordDraft} onComplete={complete} onBack={goBack} />}
+        {step === path[0] && mail.config?.mode === 'demo' &&
+          <p className="bu-demo-label">Demomodus · Bitte verwende nur Beispieldaten.</p>}
         <footer className="survey-footer">
           <svg viewBox="0 0 640 84" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 69C157 72 220 58 299 34S545-13 640 17V84H0Z" fill="#22B6E9" />

@@ -1,11 +1,12 @@
 type Props = {
+  category: string
   step: number
   total: number
   answered: number
   finished: boolean
 }
 
-export default function Progress({ step, total, answered, finished }: Props) {
+export default function Progress({ step, total, answered, finished, category }: Props) {
   const percent = Math.round(answered / total * 100)
   const remaining = total - answered
 
@@ -19,6 +20,7 @@ export default function Progress({ step, total, answered, finished }: Props) {
         </svg>
         <span aria-hidden="true">{percent} %</span>
       </div>
+      <p className="progress-category">{category}</p>
       <div className="progress-meta">
         <strong>{finished ? `${total} Fragen beantwortet` : `Frage ${step} von ${total}`}</strong>
         <span>{finished ? 'Abgeschlossen' : remaining === 1 ? 'Noch 1 Frage' : `Noch ${remaining} Fragen`}</span>

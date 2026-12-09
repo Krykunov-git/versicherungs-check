@@ -20,6 +20,7 @@ export default function Results({ outcome, onRestart }: { outcome: Outcome; onRe
         <p>{outcome === 'demo'
           ? 'Deine Angaben wurden nicht übermittelt. Es wurden keine E-Mails versendet.'
           : 'Deine Angaben wurden erfolgreich übermittelt.'}</p>
+        {outcome !== 'demo' && <p>Wir werden uns mit dir in Verbindung setzen.</p>}
         {outcome === 'sent-with-copy' && <p>Eine Kopie deiner Antworten wurde an deine E-Mail-Adresse gesendet.</p>}
       </div>
       <button className="restart-button" onClick={onRestart}><RotateCcw size={17} aria-hidden="true" /> Neu starten</button>

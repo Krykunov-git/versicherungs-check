@@ -1,4 +1,4 @@
-import { questions } from '../../src/questions'
+import { activeAnswerFields, activeQuestions, cleanText, validAnswer, type Answers } from '../../src/questions'
 import { validEmail, type Submission } from '../../src/submission'
 import { buildMail } from '../../server/mail'
 
@@ -11,6 +11,7 @@ type Statement = {
 type Env = {
   SUBMISSIONS_DB?: { prepare(sql: string): Statement; batch(statements: Statement[]): Promise<unknown> }
   SUBMISSION_MODE?: string
+  BU_DELIVERY_APPROVED?: string
   RESEND_API_KEY?: string
   ADVISOR_EMAIL?: string
   MAIL_FROM_EMAIL?: string
@@ -44,7 +45,7 @@ function liveSettings(env: Env) {
     TURNSTILE_SITE_KEY: siteKey, TURNSTILE_SECRET_KEY: turnstileSecret, SUBMISSION_HASH_SECRET: hashSecret } = env
   const privacyUrl = httpsUrl(env.PRIVACY_URL)
   const logoUrl = httpsUrl(env.MAIL_LOGO_URL)
-  if (env.SUBMISSION_MODE !== 'live' || !db || !apiKey || !advisor || !validEmail(advisor) ||
+  if (env.SUBMISSION_MODE !== 'live' || env.BU_DELIVERY_APPROVED !== 'true' || !db || !apiKey || !advisor || !validEmail(advisor) ||
       !from || !validEmail(from) || !siteKey || !turnstileSecret || !hashSecret || hashSecret.length < 32 ||
       !privacyUrl || !logoUrl) return null
   return { db, apiKey, advisor, from, siteKey, turnstileSecret, hashSecret, privacyUrl, logoUrl }
@@ -83,17 +84,23 @@ function validate(data: unknown): { submission: Submission; token: string } | nu
   if (!data || typeof data !== 'object') return null
   const item = data as Partial<Submission> & { token?: unknown }
   if (typeof item.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(item.id) ||
-      !item.answers || typeof item.answers !== 'object' || Object.keys(item.answers).length !== questions.length ||
+      !item.answers || typeof item.answers !== 'object' || Array.isArray(item.answers) ||
       typeof item.copy !== 'boolean' || typeof item.email !== 'string' ||
       (item.copy ? !validEmail(item.email) : item.email !== '') ||
       typeof item.token !== 'string' || item.token.length === 0 || item.token.length > 2048) return null
 
-  const answers: Record<string, string> = {}
-  for (const { id, options } of questions) {
-    const label = item.answers[id]
-    if (!options.some(([option]) => option === label)) return null
-    answers[id] = label
+  const answers: Answers = {}
+  for (const question of activeQuestions(item.answers)) {
+    const value = validAnswer(question, item.answers[question.id])
+    if (value === undefined) return null
+    answers[question.id] = value
+    if (question.kind === 'choice' && question.followUp?.value === value) {
+      const details = cleanText(item.answers[question.followUp.id], question.followUp.max)
+      if (details === undefined) return null
+      answers[question.followUp.id] = details
+    }
   }
+  if (Object.keys(item.answers).length !== activeAnswerFields(answers).length) return null
   return { submission: { id: item.id, answers, copy: item.copy, email: item.email }, token: item.token }
 }
 
@@ -108,7 +115,7 @@ export async function onRequestPost({ request, env }: Context) {
   const settings = liveSettings(env)
   if (!settings) return json({ status: 'demo' }, 503)
   const url = new URL(request.url)
-  if (request.headers.get('Origin') !== url.origin) return json({ status: 'invalid' }, 403)
+  if (url.protocol !== 'https:' || request.headers.get('Origin') !== url.origin) return json({ status: 'invalid' }, 403)
   if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') {
     return json({ status: 'invalid' }, 415)
   }
