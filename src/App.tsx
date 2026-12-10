@@ -94,7 +94,6 @@ export default function App() {
   function editAnswer(id: string) {
     setEditing(true)
     setDirection('back')
-    mail.onToken('')
     setStep(id)
   }
 
@@ -132,8 +131,7 @@ export default function App() {
         {mail.outcome ? <Results outcome={mail.outcome} onRestart={restart} /> :
           reviewing ? <Review answers={answers} copy={copy === true} email={email.trim()}
             config={mail.config} configError={mail.configError} busy={mail.busy} attempted={mail.attempted}
-            error={mail.error} token={mail.token} widgetVersion={mail.widgetVersion} verificationError={mail.verificationError}
-            onToken={mail.onToken} onVerificationError={mail.onVerificationError} onRetryVerification={mail.retryVerification}
+            error={mail.error}
             onRetryConfig={mail.retryConfig} onEdit={editAnswer}
             onSubmit={() => {
               const fields = activeAnswerFields(answers)
@@ -147,8 +145,7 @@ export default function App() {
             detail={followUpId ? drafts[followUpId] ?? answers[followUpId] ?? '' : ''}
             pending={pending} showBack={step !== path[0]} direction={direction}
             onDraft={recordDraft} onComplete={complete} onBack={goBack} />}
-        {step === path[0] && mail.config?.mode === 'demo' &&
-          <p className="bu-demo-label">Demomodus · Bitte verwende nur Beispieldaten.</p>}
+        {step === path[0] && <p className="bu-demo-label">Geschlossene Demo · Bitte nur fiktive Angaben verwenden.</p>}
         <footer className="survey-footer">
           <svg viewBox="0 0 640 84" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 69C157 72 220 58 299 34S545-13 640 17V84H0Z" fill="#22B6E9" />

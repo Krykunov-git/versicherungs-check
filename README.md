@@ -1,6 +1,6 @@
 # Versicherungs-Check
 
-Interaktive Demo zur Berufsunfähigkeitsversicherung mit 16 oder 17 Fragen und einer Zusammenfassung. Die Anwendung verarbeitet Antworten ausschließlich im Arbeitsspeicher des Browsers.
+Interaktive Checkliste zur Berufsunfähigkeitsversicherung mit 16 oder 17 Fragen und einer Zusammenfassung. Der Browser hält die Eingaben bis zum Absenden im Arbeitsspeicher. Den echten E-Mail-Versand übernimmt eine Cloudflare Pages Function.
 
 ## Lokal starten
 
@@ -13,7 +13,7 @@ Der lokale Server gibt seine Adresse im Terminal aus. Mit `npm run build` lässt
 
 ## Fragen bearbeiten
 
-Fragen, Kurzbezeichnungen, Antwortoptionen und Icons stehen in `src/questions.ts`.
+Fragen, Kurzbezeichnungen und Antwortoptionen stehen in `src/questions.ts`. Die Icons sind in `src/components/Question.tsx` zugeordnet.
 
 ## Veröffentlichung
 
@@ -25,32 +25,13 @@ Für GitHub Pages in den Repository-Einstellungen unter **Pages → Source** die
 
 MIT, siehe [LICENSE](LICENSE).
 
-### Cloudflare Pages
+### Geschlossene Demo auf Cloudflare Pages
 
-Für die Veröffentlichung das Git-Repository mit Cloudflare Pages verbinden und `npm run build` als Build-Befehl sowie `dist` als Ausgabeverzeichnis angeben. Alternativ den Inhalt von `dist` per Direct Upload bereitstellen. Die Umfrage ist unter `/` erreichbar. Cloudflare Pages leitet `/versicherung-demo.html` auf `/versicherung-demo` um.
+Das Demo-Deployment läuft über HTTPS. Pages schützt Seite, statische Dateien und `/api/submit` mit einem Browser-Login. Das Projekt verwendet D1 und den bereits eingerichteten Google Apps Script. Die Tabellen und Indizes erstellt die Function automatisch vor der ersten gültigen Anfrage. `db/schema.sql` bleibt als Referenz für bestehende Datenbanken.
 
-### E-Mail-Versand auf Cloudflare Pages
+1. Im Cloudflare-Pages-Projekt unter **Settings → Variables and Secrets** für die gewünschte Umgebung das verschlüsselte Secret `RUFIMA_DEMO_PASSWORD` hinzufügen. Ein zufälliges ASCII-Passwort mit mindestens 24 Zeichen wählen, beispielsweise Ausgabe von `openssl rand -hex 16`. Der Benutzername lautet `demo`. Erst nach Eingabe der Zugangsdaten ist die Anwendung erreichbar.
+2. Unter **Settings → Bindings** die vorhandene D1-Datenbank als `SUBMISSIONS_DB` binden, falls die Bindung fehlt. `GOOGLE_APPS_SCRIPT_URL` (Google-Web-App-URL mit `/exec`) und `RUFIMA_SHARED_SECRET` (verschlüsselt, identisch in den Google Script Properties) müssen in derselben Umgebung vorhanden sein. Auf Google-Seite muss der Handler aus [`google-apps-script/Code.gs`](google-apps-script/Code.gs) als Web-App-Version bereitgestellt sein.
+3. Die Version mit Pages Functions bereitstellen. Bei einer Git-Anbindung die gewünschte Branch-Version mit `npm run build` und dem Ausgabeverzeichnis `dist` bereitstellen. Bei Direct Upload aus dem Projektstamm nach der Anmeldung an Wrangler `npm run build` und `npx wrangler pages deploy dist --project-name=versicherungs-check --branch=main` ausführen. Die Option `--branch` muss dem im Pages-Projekt konfigurierten Produktionsbranch entsprechen. Ein reiner Datei-Upload im Dashboard veröffentlicht die Functions nicht.
+4. Über HTTPS einloggen und ausschließlich fiktive Angaben verwenden. Bei einer Testanfrage ohne Kopie erhält `H.Rau@rufima.de` einen Brief. Bei Wahl der Kopie wird ein zweiter Brief an die angegebene Testadresse gesendet. Ein angezeigter Erfolg bedeutet, dass `MailApp.sendEmail` für die benötigten Nachrichten erfolgreich zurückgekehrt ist. Den Eingang getrennt prüfen.
 
-Der statische GitHub-Pages-Build läuft im Demomodus. Für den echten Versand ein **Git-integriertes Cloudflare-Pages-Projekt** aus dem Repository erstellen, die Build-Einstellungen oben verwenden und `functions/` im Projektstamm belassen. Nur `dist` per Drag-and-drop hochzuladen stellt die Serverfunktion nicht bereit.
-
-1. Eine D1-Datenbank erstellen, `db/schema.sql` darauf anwenden und die Datenbank im Pages-Projekt als `SUBMISSIONS_DB` binden. Beispiel: `npx wrangler d1 execute <datenbankname> --remote --file=db/schema.sql`.
-2. Eine Absenderdomain in Resend verifizieren und einen auf diese Domain beschränkten Sendeschlüssel erstellen. Ein Turnstile-Widget für den veröffentlichten Hostnamen einrichten.
-3. Die folgenden Werte im Pages-Projekt für die Produktionsumgebung hinterlegen. Die als geheim markierten Werte verschlüsselt als **Secrets** hinterlegen.
-4. Erneut bereitstellen und den echten Versand zunächst mit einem freigegebenen Testpostfach prüfen.
-
-| Variable | Wert |
-| --- | --- |
-| `SUBMISSION_MODE` | `live` fordert den Versand an. |
-| `BU_DELIVERY_APPROVED` | Erst nach dokumentierter Freigabe des Versand- und Verarbeitungsprozesses für Gesundheitsdaten auf `true` setzen. |
-| `ADVISOR_EMAIL` | Empfängeradresse der Versicherungsberatung. |
-| `MAIL_FROM_EMAIL` | Absenderadresse auf der verifizierten Resend-Domain. |
-| `MAIL_LOGO_URL` | Freigegebene öffentliche HTTPS-Adresse des Rufima-Logos, vorzugsweise PNG. |
-| `PRIVACY_URL` | Öffentliche HTTPS-Adresse der freigegebenen Datenschutzerklärung. |
-| `RESEND_API_KEY` | Resend-Sendeschlüssel, geheim. |
-| `TURNSTILE_SITE_KEY` | Öffentlicher Turnstile-Sitekey. |
-| `TURNSTILE_SECRET_KEY` | Turnstile-Secret, geheim. |
-| `SUBMISSION_HASH_SECRET` | Zufälliges serverseitiges Geheimnis, mindestens 32 Zeichen, beispielsweise mit `openssl rand -hex 32`. |
-
-Vor der Aktivierung den tatsächlichen Verarbeitungsablauf einschließlich Resend und Cloudflare Turnstile mit der freigegebenen Datenschutzerklärung abgleichen. Im Demomodus erfolgt kein Versand. D1 speichert keine Antworten oder E-Mail-Adressen im Klartext. Bei späteren Anfragen werden alte technische Versandnachweise nach 30 Tagen und Rate-Limit-Einträge aus abgelaufenen Zeitfenstern entfernt. Für fehlgeschlagene Anfragen besteht ein Wiederholungsfenster von 23 Stunden. Ein bereits bestätigter Teilversand wird nicht wiederholt. Die Anzeige nach erfolgreichem Versand setzt die Annahme durch Resend voraus, eine Zustellung im Posteingang wird dadurch nicht garantiert.
-
-Die BU-Checkliste erhebt personenbezogene Daten und Angaben zu Gesundheit und Freizeit. Vor dem Produktivstart muss Rufima unter anderem die Rechtsgrundlagen, Empfänger, Datenschutzhinweise, Aufbewahrung und Zugriffsrechte sowie den konkreten Versandweg für die Beratung und die optionale Kopie freigeben. Die Funktion akzeptiert Übermittlungen nur über HTTPS. HTTPS zum Dienst ersetzt keine Ende-zu-Ende-Verschlüsselung von E-Mails. Wenn eine geschützte Zustellung erforderlich ist, den genehmigten Versandweg vor der Aktivierung integrieren. Die Eingaben werden im Browser nur im Arbeitsspeicher gehalten. Die Anwendung nutzt keine Analyse-Dienste.
+Der Browser sendet nur an die gleichartige Website-Origin. Cloudflare validiert Antworten und begrenzt Versandversuche pro IP und global, signiert den Aufruf an Apps Script und folgt der bestätigten Antwortumleitung serverseitig. D1 und Apps Script halten technische Versandnachweise, um bestätigte Briefe beim Wiederholen zu überspringen. Ist das Ergebnis eines MailApp-Aufrufs unklar, erfolgt für diese Nachricht kein automatischer Neuversand. Antworten verbleiben bis zur Übermittlung im Arbeitsspeicher. Personendaten werden nicht in Anwendungslogs geschrieben. Der statische GitHub-Pages-Build stellt keinen Mailversand bereit.

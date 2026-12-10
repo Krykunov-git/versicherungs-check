@@ -254,7 +254,6 @@ h1 {
 .submission-privacy { color: var(--color-muted); }
 .submission-privacy a, .inline-action { text-decoration: underline; text-underline-offset: 2px; }
 .submission-error { color: #8d2433; }
-.verification-widget { margin-top: 10px; }
 .submission-spinner { animation: submission-spin 850ms linear infinite; }
 @keyframes submission-spin { to { transform: rotate(360deg); } }
 

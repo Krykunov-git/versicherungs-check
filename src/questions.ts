@@ -89,9 +89,9 @@ export function isAnswered(question: Question, answers: Answers) {
 
 export function activeAnswerFields(answers: Answers) {
   return activeQuestions(answers).flatMap(question => {
-    const fields = [{ id: question.id, title: question.title, summary: question.summary, step: question.id }]
+    const fields = [{ id: question.id, title: question.title, summary: question.summary, category: question.category, step: question.id }]
     if (question.kind === 'choice' && question.followUp && answers[question.id] === question.followUp.value) {
-      fields.push({ ...question.followUp, step: question.id })
+      fields.push({ ...question.followUp, category: question.category, step: question.id })
     }
     return fields
   })
