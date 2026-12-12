@@ -114,11 +114,6 @@ export default function App() {
     <div className="app-shell">
       <main className="main-content">
         <header className="survey-hero">
-          <svg className="hero-waves" viewBox="0 0 640 215" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 104C124 178 245 22 367 50S518 169 640 76V215H0Z" fill="#22B6E9" fillOpacity=".08" />
-            <path d="M0 173C167 198 220 49 393 99S553 199 640 133V215H0Z" fill="#007DBD" fillOpacity=".26" />
-            <path d="M0 197C121 213 251 154 337 158S514 221 640 161V215H0Z" fill="#22B6E9" fillOpacity=".12" />
-          </svg>
           <div className="brand">
             <img className="brand-mark" src={`${import.meta.env.BASE_URL}rufima-mark.svg`} alt="" />
             <div className="brand-wordmark">
@@ -126,34 +121,36 @@ export default function App() {
               <span className="brand-legal">GmbH &amp; Co. KG</span>
             </div>
           </div>
+        </header>
+        <div className="survey-panel">
           <Progress step={Math.min(path.indexOf(step) + 1, total)} total={total}
             answered={answered} finished={reviewing} category={question?.category ?? completionCategory} />
-        </header>
-        {mail.outcome ? <Results outcome={mail.outcome} onRestart={restart} /> :
-          reviewing ? <Review answers={answers} copy={copy === true} email={email.trim()}
-            config={mail.config} configError={mail.configError} busy={mail.busy} attempted={mail.attempted}
-            error={mail.error}
-            onRetryConfig={mail.retryConfig} onEdit={editAnswer}
-            onSubmit={healthConsentText => {
-              const fields = activeAnswerFields(answers)
-              const completed = Object.fromEntries(fields.map(({ id }) => [id, answers[id]]))
-              void mail.submit({ answers: completed, copy: copy === true, email: copy ? email.trim() : '', healthConsentText })
-            }} /> :
-          step === 'copy' ? <EmailCopy copyEnabled={mail.config?.mode === 'live' && mail.config.copyEnabled} demo={mail.config?.mode !== 'live'} copy={copy} email={email} onChoose={chooseCopy}
-            onEmail={setEmail} onContinue={openReview} onBack={goBack} /> :
-          question && <Question key={question.id} question={question}
-            value={drafts[question.id] ?? answers[question.id] ?? ''}
-            detail={followUpId ? drafts[followUpId] ?? answers[followUpId] ?? '' : ''}
-            pending={pending} showBack={step !== path[0]} direction={direction}
-            onDraft={recordDraft} onComplete={complete} onBack={goBack} />}
-        {step === path[0] && mail.config?.mode !== 'live' && <p className="bu-demo-label">Demo · Bitte nur fiktive Angaben verwenden.</p>}
-        <footer className="survey-footer">
-          <svg viewBox="0 0 640 84" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 69C157 72 220 58 299 34S545-13 640 17V84H0Z" fill="#22B6E9" />
-            <path d="M0 74C177 84 247 72 335 46S522 1 640 33V84H0Z" fill="#007DBD" />
-            <path d="M0 78C163 82 291 86 377 61S535 20 640 46V84H0Z" fill="#082D50" />
-          </svg>
-        </footer>
+          {mail.outcome ? <Results outcome={mail.outcome} onRestart={restart} /> :
+            reviewing ? <Review answers={answers} copy={copy === true} email={email.trim()}
+              config={mail.config} configError={mail.configError} busy={mail.busy} attempted={mail.attempted}
+              error={mail.error}
+              onRetryConfig={mail.retryConfig} onEdit={editAnswer}
+              onSubmit={healthConsentText => {
+                const fields = activeAnswerFields(answers)
+                const completed = Object.fromEntries(fields.map(({ id }) => [id, answers[id]]))
+                void mail.submit({ answers: completed, copy: copy === true, email: copy ? email.trim() : '', healthConsentText })
+              }} /> :
+            step === 'copy' ? <EmailCopy copyEnabled={mail.config?.mode === 'live' && mail.config.copyEnabled} demo={mail.config?.mode !== 'live'} copy={copy} email={email} onChoose={chooseCopy}
+              onEmail={setEmail} onContinue={openReview} onBack={goBack} /> :
+            question && <Question key={question.id} question={question}
+              value={drafts[question.id] ?? answers[question.id] ?? ''}
+              detail={followUpId ? drafts[followUpId] ?? answers[followUpId] ?? '' : ''}
+              pending={pending} showBack={step !== path[0]} direction={direction}
+              onDraft={recordDraft} onComplete={complete} onBack={goBack} />}
+          {step === path[0] && mail.config?.mode !== 'live' && <p className="bu-demo-label">Demo · Bitte nur fiktive Angaben verwenden.</p>}
+          <div className="survey-footer" aria-hidden="true">
+            <svg viewBox="0 0 640 84" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 69C157 72 220 58 299 34S545-13 640 17V84H0Z" fill="#22B6E9" />
+              <path d="M0 74C177 84 247 72 335 46S522 1 640 33V84H0Z" fill="#007DBD" />
+              <path d="M0 78C163 82 291 86 377 61S535 20 640 46V84H0Z" fill="#082D50" />
+            </svg>
+          </div>
+        </div>
       </main>
       <footer className="legal-footer">
         {!mail.outcome && <p className="privacy"><LockKeyhole size={14} aria-hidden="true" /> Deine Antworten bleiben bis zum Absenden in diesem Browser.</p>}
