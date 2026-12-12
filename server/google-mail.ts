@@ -45,7 +45,8 @@ export async function sendGoogleMail(url: string, secret: string, mail: Mail): P
       const redirect = new URL(location)
       if (redirect.origin !== 'https://script.googleusercontent.com' ||
           redirect.username || redirect.password || redirect.pathname !== '/macros/echo') return 'unavailable'
-      response = await fetch(redirect, { redirect: 'error', signal })
+      // Read only this validated hop. Any further redirect fails the response check below.
+      response = await fetch(redirect, { redirect: 'manual', signal })
     }
 
     if (!response.ok || !response.headers.get('Content-Type')?.includes('application/json')) return 'mail_gateway'
