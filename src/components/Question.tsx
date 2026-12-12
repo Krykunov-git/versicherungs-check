@@ -112,6 +112,7 @@ export default function Question({
           {followUp && <label htmlFor="question-input">{followUp.title}</label>}
           <div className="question-input-wrap">
             <input id="question-input" ref={field} type={question.kind === 'date' ? 'date' : 'text'}
+              placeholder={question.id === 'name' ? 'Vor- und Nachname' : undefined}
               inputMode={numeric ? question.decimals ? 'decimal' : 'numeric' : undefined}
               max={question.kind === 'date' ? maximumDate() : undefined}
               maxLength={followUp?.max ?? (question.kind === 'text' ? question.max : numeric ? 12 : undefined)}
