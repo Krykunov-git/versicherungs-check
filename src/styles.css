@@ -163,10 +163,6 @@ h1 {
 }
 .survey-footer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .privacy {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
   display: flex; align-items: center; justify-content: center; gap: 6px;
   padding: 6px 7px 0;
   color: var(--color-muted); font-size: 11px; font-weight: 550; text-align: center;
@@ -276,4 +272,6 @@ h1 {
   .progress { gap: 3px; }
 }
 
-.privacy-link { color: #e2f1ff; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.legal-footer { color: var(--color-muted); text-align: center; }
+.legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; padding-top: 5px; font-size: 12px; }
+.legal-links a { text-decoration: underline; text-underline-offset: 3px; }

@@ -43,8 +43,33 @@ Cloudflare Pages → Settings → Variables and Secrets → Production:
 | --- | --- |
 | `RUFIMA_PRIVACY_URL` | Freigegebener öffentlicher HTTPS-Link zum Datenschutzhinweis für die BU-Anfrage. |
 | `RUFIMA_IMPRESSUM_URL` | Freigegebener öffentlicher HTTPS-Link zum Impressum. |
+| `RUFIMA_ERSTINFORMATION_URL` | Freigegebener öffentlicher HTTPS-Link zur Erstinformation. |
 | `RUFIMA_HEALTH_CONSENT_TEXT` | Nur bei ausdrücklicher Einwilligung als Grundlage: von Rufima freigegebener Wortlaut, bis 1200 Zeichen. Die Checkbox ist nicht vorausgewählt, und Wortlaut sowie Übermittlungszeit werden in der Beratungs-E-Mail festgehalten. Bei anderer dokumentierter Grundlage leer lassen. |
 | `RUFIMA_CUSTOMER_COPY_APPROVED` | Nur bei separater Freigabe des Kopieversands auf `true` setzen. Sonst bleibt der Kopieversand gesperrt. |
-| `RUFIMA_LIVE_APPROVED` | Nach Rufimas Freigabe auf `true` setzen und neu bereitstellen. Der Server akzeptiert ohne gültige Datenschutzhinweis- und Impressum-URL keine echten Einsendungen. Entfernen der Freigabe schaltet zurück auf synthetische Testdaten. |
+| `RUFIMA_LIVE_APPROVED` | Nach Rufimas Freigabe auf `true` setzen und neu bereitstellen. Der Server akzeptiert ohne gültige URLs für Datenschutz, Impressum und Erstinformation keine echten Einsendungen. Entfernen der Freigabe schaltet zurück auf synthetische Testdaten. |
 
 Derzeit wird die E-Mail-Adresse nur für die optionale Kopie erhoben. Ohne Kopie muss Rufima den Rückkontakt anhand bereits vorhandener Kontaktdaten sicherstellen oder ein freigegebenes Kontaktfeld festlegen.
+
+### Deutsche Entwürfe zur Freigabe durch Rufima
+
+Die verlinkte [Datenschutzerklärung](https://rufima.de/datenschutz/) beschreibt unter anderem Kontaktformulare, Server-Logs und WordPress-Statistik. Sie benennt den BU-Check, Cloudflare Pages/D1 und Google Apps Script/MailApp nicht. Die folgenden Texte sind Entwürfe. Rufima ergänzt die offenen Punkte und veröffentlicht die Datenschutzhinweise vor Freigabe des Live-Versands.
+
+#### Wortlaut für die Einwilligung, falls Rufima diese Rechtsgrundlage wählt
+
+> Ich willige ausdrücklich ein, dass die rufima GmbH & Co. KG die von mir im BU-Check gemachten Angaben, einschließlich meiner Angaben zu Gesundheit und Freizeit, verarbeitet, um meine Anfrage zur Berufsunfähigkeitsversicherung zu prüfen und mir eine Beratung zu ermöglichen. Die Einwilligung ist freiwillig. Ich kann sie jederzeit mit Wirkung für die Zukunft per E-Mail an service@rufima.de widerrufen. Die Rechtmäßigkeit der Verarbeitung bis zum Widerruf bleibt unberührt. Weitere Informationen finde ich unter „Datenschutz“ unterhalb des Formulars.
+
+Den Wortlaut erst nach Freigabe als `RUFIMA_HEALTH_CONSENT_TEXT` hinterlegen. Eine etwaige Kopie an die anfragende Person bleibt eine getrennte Wahl und setzt einen gesondert freigegebenen Versandweg voraus.
+
+#### Ergänzung der Datenschutzerklärung – BU-Check
+
+**Verantwortlicher und Kontakt.** Für den BU-Check ist die rufima GmbH & Co. KG, Meckenheimer Straße 2, 67435 Neustadt-Mußbach, verantwortlich. Kontakt: service@rufima.de. **[Datenschutzbeauftragte Person und Kontaktdaten ergänzen, sofern einschlägig.]**
+
+**Daten und Zweck.** Zur Bearbeitung Ihrer Beratungsanfrage zur Berufsunfähigkeitsversicherung verarbeiten wir Ihre Identifikationsdaten, Angaben zu Beruf und Ausbildung, Versicherungswunsch sowie Angaben zu Gesundheit und Freizeit. Eine E-Mail-Adresse wird erfasst, wenn die separat angebotene Kopie gewählt wird. Die Eingaben verbleiben bis zum Absenden im Browser. Beim Absenden werden die Angaben an Rufima zur Bearbeitung Ihrer Anfrage und zur Vorbereitung einer Beratung übermittelt. Ohne die erforderlichen Angaben kann die Anfrage über dieses Formular nicht bearbeitet werden. **[Kategorien, Pflichtfelder, Rückkontakt und freigegebenen Kopieversand anhand des finalen Ablaufs bestätigen.]**
+
+**Rechtsgrundlagen.** **[Für jeden Zweck die konkret gewählte Rechtsgrundlage nach Art. 6 DSGVO und bei Gesundheitsdaten zusätzlich die einschlägige Ausnahme nach Art. 9 Abs. 2 DSGVO eintragen. Falls die Verarbeitung auf Einwilligung beruht, Freiwilligkeit, Widerruf und Weg zur Kontaktaufnahme aufführen. Rechtsgrundlage für Sicherheits- und Versandnachweise getrennt prüfen.]**
+
+**Hosting, Sicherheit und Versand.** Cloudflare Pages stellt die Anwendung und ihre serverseitige Schnittstelle bereit. Cloudflare D1 speichert technische Versandnachweise und schlüsselgebundene Prüfdaten für Missbrauchs- und Duplikatschutz. Die Antworten selbst werden nicht als Datensatz in D1 gespeichert. Google Apps Script und MailApp verarbeiten die zu versendenden Inhalte im Auftrag des vorgesehenen Versandkontos. Die Anfrage wird an die zuständige Rufima-Beratung übermittelt. Eine Kopie erfolgt nur auf Wunsch, falls diese Funktion freigegeben und verfügbar ist. **[Vertragspartner, Rollen, tatsächliche Verarbeitungsorte, Auftragsverarbeitung, Empfänger und gegebenenfalls Drittlandübermittlungen samt Garantien und Bezugsweg ergänzen. Versandkonto und konkreten Sicherheitsstandard für beide Versandwege bestätigen.]**
+
+**Speicherdauer.** **[Fristen oder Kriterien für Anfrage, Mailpostfächer und sonstige beteiligte Systeme festlegen. Technischer Ist-Stand: D1 räumt alte Versandnachweise nach 30 Tagen bei nachfolgenden Anfragen auf; Apps Script räumt seine technischen Nachweise nach 24 Stunden bei nachfolgenden Anfragen auf. Anbieterprotokolle, E-Mail-Aufbewahrung und tatsächlich durchgesetzte Löschfristen separat prüfen.]**
+
+**Ihre Rechte.** Abhängig von den gesetzlichen Voraussetzungen stehen Ihnen Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch zu. Eine auf Einwilligung gestützte Verarbeitung kann mit Wirkung für die Zukunft widerrufen werden. Sie können sich bei einer Datenschutzaufsichtsbehörde beschweren. **[Zuständige Aufsichtsbehörde und die ergänzenden Informationen nach Art. 13 DSGVO bestätigen.]**

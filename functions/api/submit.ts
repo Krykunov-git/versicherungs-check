@@ -9,6 +9,7 @@ type Env = {
   RUFIMA_LIVE_APPROVED?: string
   RUFIMA_PRIVACY_URL?: string
   RUFIMA_IMPRESSUM_URL?: string
+  RUFIMA_ERSTINFORMATION_URL?: string
   RUFIMA_CUSTOMER_COPY_APPROVED?: string
   RUFIMA_HEALTH_CONSENT_TEXT?: string
   SUBMISSIONS_DB?: SubmissionDatabase
@@ -51,14 +52,15 @@ function liveSettings(env: Env) {
 
   const privacyUrl = httpsUrl(env.RUFIMA_PRIVACY_URL)
   const imprintUrl = httpsUrl(env.RUFIMA_IMPRESSUM_URL)
-  if (!privacyUrl || !imprintUrl) return null
+  const initialInformationUrl = httpsUrl(env.RUFIMA_ERSTINFORMATION_URL)
+  if (!privacyUrl || !imprintUrl || !initialInformationUrl) return null
   const healthConsentText = env.RUFIMA_HEALTH_CONSENT_TEXT?.trim() || undefined
   if (healthConsentText && healthConsentText.length > 1200) return null
 
   return {
     db, scriptUrl, mailSecret,
     config: {
-      mode: 'live' as const, privacyUrl, imprintUrl,
+      mode: 'live' as const, privacyUrl, imprintUrl, initialInformationUrl,
       copyEnabled: env.RUFIMA_CUSTOMER_COPY_APPROVED === 'true', healthConsentText,
     },
   }

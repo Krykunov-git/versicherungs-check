@@ -6,7 +6,7 @@ import Progress from './components/Progress'
 import Question from './components/Question'
 import Results from './components/Results'
 import { activeAnswerFields, activeQuestions, completionCategory, isAnswered, questions, type Answers } from './questions'
-import { validEmail } from './submission'
+import { rufimaLegalLinks, validEmail } from './submission'
 import { useSubmission } from './useSubmission'
 
 export default function App() {
@@ -108,6 +108,7 @@ export default function App() {
     setStep(questions[0].id)
   }
 
+  const legalLinks = mail.config?.mode === 'live' ? mail.config : rufimaLegalLinks
   const followUpId = question?.kind === 'choice' ? question.followUp?.id : undefined
   return (
     <div className="app-shell">
@@ -125,10 +126,6 @@ export default function App() {
               <span className="brand-legal">GmbH &amp; Co. KG</span>
             </div>
           </div>
-          {mail.config?.mode === 'live' && <nav className="flex flex-wrap justify-center gap-x-3" aria-label="Rechtliche Hinweise">
-            <a className="privacy-link" href={mail.config.privacyUrl} target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a>
-            <a className="privacy-link" href={mail.config.imprintUrl} target="_blank" rel="noopener noreferrer">Impressum</a>
-          </nav>}
           <Progress step={Math.min(path.indexOf(step) + 1, total)} total={total}
             answered={answered} finished={reviewing} category={question?.category ?? completionCategory} />
         </header>
@@ -157,8 +154,15 @@ export default function App() {
             <path d="M0 78C163 82 291 86 377 61S535 20 640 46V84H0Z" fill="#082D50" />
           </svg>
         </footer>
-        {!mail.outcome && <p className="privacy"><LockKeyhole size={14} aria-hidden="true" /> Deine Antworten bleiben bis zum Absenden in diesem Browser.</p>}
       </main>
+      <footer className="legal-footer">
+        {!mail.outcome && <p className="privacy"><LockKeyhole size={14} aria-hidden="true" /> Deine Antworten bleiben bis zum Absenden in diesem Browser.</p>}
+        <nav className="legal-links" aria-label="Rechtliche Hinweise">
+          <a href={legalLinks.imprintUrl} target="_blank" rel="noopener noreferrer">Impressum</a>
+          <a href={legalLinks.privacyUrl} target="_blank" rel="noopener noreferrer">Datenschutz</a>
+          <a href={legalLinks.initialInformationUrl} target="_blank" rel="noopener noreferrer">Erstinformation</a>
+        </nav>
+      </footer>
     </div>
   )
 }

@@ -9,9 +9,15 @@ export type Submission = {
   healthConsentText?: string
 }
 
+export const rufimaLegalLinks = {
+  privacyUrl: 'https://rufima.de/datenschutz/',
+  imprintUrl: 'https://rufima.de/impressum/',
+  initialInformationUrl: 'https://rufima.de/erstinformation/',
+}
+
 export type SubmissionConfig =
   | { mode: 'demo' }
-  | { mode: 'live'; privacyUrl: string; imprintUrl: string; copyEnabled: boolean; healthConsentText?: string }
+  | { mode: 'live'; privacyUrl: string; imprintUrl: string; initialInformationUrl: string; copyEnabled: boolean; healthConsentText?: string }
 
 export function validEmail(value: string) {
   const local = value.split('@')[0]
