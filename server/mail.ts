@@ -19,6 +19,12 @@ export function buildMail(submission: Submission, date: number, customer: boolea
   const completion: [string, string][] = [[copyQuestion, copyLabel(submission.copy)]]
   if (submission.copy) completion.push(['E-Mail für die Kopie', submission.email])
   categories.set(completionCategory, completion)
+  if (!customer && submission.healthConsentText) {
+    categories.set('Einwilligung', [
+      ['Ausdrücklich erteilt am (Europe/Berlin)', dateLabel],
+      ['Angezeigter Wortlaut', submission.healthConsentText],
+    ])
+  }
 
   const text = [...categories].map(([category, rows]) =>
     `${category}\n${rows.map(([question, answer]) => `${question}\n${answer}`).join('\n\n')}`).join('\n\n')

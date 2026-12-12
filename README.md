@@ -31,4 +31,20 @@ Die Demo ist über HTTPS ohne Browser-Login erreichbar. Bis zur Freigabe durch R
 
 Der Server verwendet die bestehende D1-Bindung `SUBMISSIONS_DB` sowie `GOOGLE_APPS_SCRIPT_URL` und `RUFIMA_SHARED_SECRET`. Tabellen werden bei Bedarf automatisch erstellt. Die Cloudflare-Produktion wird aus dem bestehenden Branch `rufima-closed-demo` gebaut. Für einen Direktdeploy vom Projektstamm `npm run build` und `npx wrangler pages deploy dist --project-name=versicherungs-check --branch=rufima-closed-demo` ausführen.
 
-IP- und globale Ratenlimits, Same-Origin-Prüfung, signierte Apps-Script-Aufrufe und D1-Versandnachweise bleiben aktiv. `RUFIMA_LIVE_APPROVED=true` erst nach der ausdrücklichen Freigabe durch Rufima setzen. Dieser Schalter aktiviert die Annahme der Formularwerte sowie die optionale Kopie. Die Bestätigung im Browser bestätigt die erfolgreiche Rückkehr von `MailApp.sendEmail`, der tatsächliche Posteingang wird separat geprüft.
+IP- und globale Ratenlimits, Same-Origin-Prüfung, signierte Apps-Script-Aufrufe und D1-Versandnachweise bleiben aktiv. Die Bestätigung im Browser bestätigt die erfolgreiche Rückkehr von `MailApp.sendEmail`, der tatsächliche Posteingang wird separat geprüft.
+
+### Freigabe für echte Kundendaten
+
+Rufima dokumentiert vor der Aktivierung die Verantwortlichkeit, Zwecke und Rechtsgrundlagen (auch für Gesundheitsdaten), Datenschutzhinweise, Zugriff und Löschfristen, die eingesetzten Anbieter und den freigegebenen Übermittlungsweg. Bei hohem Risiko außerdem die Erforderlichkeit einer Datenschutz-Folgenabschätzung prüfen. Das aktuelle MailApp-Setup erzeugt keine Ende-zu-Ende-Verschlüsselung. Der Versand realer Antworten und insbesondere die optionale Kopie per E-Mail dürfen erst nach Freigabe des konkreten Versandwegs aktiviert werden.
+
+Cloudflare Pages → Settings → Variables and Secrets → Production:
+
+| Variable | Einstellung |
+| --- | --- |
+| `RUFIMA_PRIVACY_URL` | Freigegebener öffentlicher HTTPS-Link zum Datenschutzhinweis für die BU-Anfrage. |
+| `RUFIMA_IMPRESSUM_URL` | Freigegebener öffentlicher HTTPS-Link zum Impressum. |
+| `RUFIMA_HEALTH_CONSENT_TEXT` | Nur bei ausdrücklicher Einwilligung als Grundlage: von Rufima freigegebener Wortlaut, bis 1200 Zeichen. Die Checkbox ist nicht vorausgewählt, und Wortlaut sowie Übermittlungszeit werden in der Beratungs-E-Mail festgehalten. Bei anderer dokumentierter Grundlage leer lassen. |
+| `RUFIMA_CUSTOMER_COPY_APPROVED` | Nur bei separater Freigabe des Kopieversands auf `true` setzen. Sonst bleibt der Kopieversand gesperrt. |
+| `RUFIMA_LIVE_APPROVED` | Nach Rufimas Freigabe auf `true` setzen und neu bereitstellen. Der Server akzeptiert ohne gültige Datenschutzhinweis- und Impressum-URL keine echten Einsendungen. Entfernen der Freigabe schaltet zurück auf synthetische Testdaten. |
+
+Derzeit wird die E-Mail-Adresse nur für die optionale Kopie erhoben. Ohne Kopie muss Rufima den Rückkontakt anhand bereits vorhandener Kontaktdaten sicherstellen oder ein freigegebenes Kontaktfeld festlegen.

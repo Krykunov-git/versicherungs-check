@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Mail, X } from 'lucide-react'
 import { copyLabel, copyQuestion, validEmail } from '../submission'
 
 type Props = {
+  copyEnabled: boolean
   demo: boolean
   copy: boolean | null
   email: string
@@ -12,7 +13,7 @@ type Props = {
   onBack: () => void
 }
 
-export default function EmailCopy({ demo, copy, email, onChoose, onEmail, onContinue, onBack }: Props) {
+export default function EmailCopy({ copyEnabled, demo, copy, email, onChoose, onEmail, onContinue, onBack }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const [showError, setShowError] = useState(false)
@@ -37,7 +38,7 @@ export default function EmailCopy({ demo, copy, email, onChoose, onEmail, onCont
         <div className="options options-pair">
           {[true, false].map(choice => {
             const Icon = choice ? Mail : X
-            return <button type="button" className="answer" key={String(choice)} aria-pressed={copy === choice} disabled={demo && choice}
+            return <button type="button" className="answer" key={String(choice)} aria-pressed={copy === choice} disabled={!copyEnabled && choice}
               onClick={() => { setShowError(false); onChoose(choice) }}>
               <span className="answer-icon"><Icon size={19} aria-hidden="true" /></span>
               <span>{copyLabel(choice)}</span>
@@ -48,8 +49,8 @@ export default function EmailCopy({ demo, copy, email, onChoose, onEmail, onCont
           })}
         </div>
       </div>
-      {demo && <p className="submission-privacy">In der Demo ist keine E-Mail-Kopie verfügbar.</p>}
-      {!demo && copy === true && <form className="email-form enter-forward" onSubmit={continueToReview} noValidate>
+      {!copyEnabled && <p className="submission-privacy">{demo ? 'In der Demo ist keine E-Mail-Kopie verfügbar.' : 'Eine Kopie per E-Mail ist derzeit nicht verfügbar.'}</p>}
+      {copyEnabled && copy === true && <form className="email-form enter-forward" onSubmit={continueToReview} noValidate>
         <label htmlFor="copy-email">Deine E-Mail-Adresse</label>
         <input id="copy-email" ref={field} type="email" autoComplete="email" maxLength={254}
           placeholder="name@beispiel.de" required value={email} onChange={event => onEmail(event.target.value)}

@@ -1,5 +1,5 @@
 import { activeAnswerFields, activeQuestions, cleanText, validAnswer, type Answers } from '../../src/questions'
-import { validEmail, type Submission } from '../../src/submission'
+import { validEmail, type Submission, type SubmissionConfig } from '../../src/submission'
 import { buildMail } from '../../server/mail'
 import { googleScriptUrl, hmac, sendGoogleMail, type MailResult } from '../../server/google-mail'
 
@@ -7,6 +7,10 @@ import { initializeSubmissionDatabase, type SubmissionDatabase } from '../../ser
 
 type Env = {
   RUFIMA_LIVE_APPROVED?: string
+  RUFIMA_PRIVACY_URL?: string
+  RUFIMA_IMPRESSUM_URL?: string
+  RUFIMA_CUSTOMER_COPY_APPROVED?: string
+  RUFIMA_HEALTH_CONSENT_TEXT?: string
   SUBMISSIONS_DB?: SubmissionDatabase
   GOOGLE_APPS_SCRIPT_URL?: string
   RUFIMA_SHARED_SECRET?: string
@@ -28,17 +32,41 @@ const maxBody = 8192
 const json = (body: object, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 
+function httpsUrl(value?: string) {
+  try {
+    const url = new URL(value ?? '')
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : undefined
+  } catch {
+    return undefined
+  }
+}
+
 function liveSettings(env: Env) {
   const db = env.SUBMISSIONS_DB
   const mailSecret = env.RUFIMA_SHARED_SECRET
   const scriptUrl = googleScriptUrl(env.GOOGLE_APPS_SCRIPT_URL)
   if (!db || !scriptUrl || !mailSecret || mailSecret.length < 32) return null
-  return { db, scriptUrl, mailSecret, demo: env.RUFIMA_LIVE_APPROVED !== 'true' }
+
+  if (env.RUFIMA_LIVE_APPROVED !== 'true') return { db, scriptUrl, mailSecret, config: { mode: 'demo' } as const }
+
+  const privacyUrl = httpsUrl(env.RUFIMA_PRIVACY_URL)
+  const imprintUrl = httpsUrl(env.RUFIMA_IMPRESSUM_URL)
+  if (!privacyUrl || !imprintUrl) return null
+  const healthConsentText = env.RUFIMA_HEALTH_CONSENT_TEXT?.trim() || undefined
+  if (healthConsentText && healthConsentText.length > 1200) return null
+
+  return {
+    db, scriptUrl, mailSecret,
+    config: {
+      mode: 'live' as const, privacyUrl, imprintUrl,
+      copyEnabled: env.RUFIMA_CUSTOMER_COPY_APPROVED === 'true', healthConsentText,
+    },
+  }
 }
 
 export function onRequestGet({ env }: Context) {
   const settings = liveSettings(env)
-  return settings ? json({ mode: settings.demo ? 'demo' : 'live' }) : json({ status: 'unavailable' }, 503)
+  return settings ? json(settings.config) : json({ status: 'unavailable' }, 503)
 }
 
 async function readJson(request: Request): Promise<unknown> {
@@ -63,15 +91,17 @@ async function readJson(request: Request): Promise<unknown> {
   }
 }
 
-function validate(data: unknown, demo: boolean): Submission | null {
+function validate(data: unknown, config: SubmissionConfig): Submission | null {
   if (!data || typeof data !== 'object') return null
   const item = data as Partial<Submission> & { demo?: unknown }
   if (typeof item.id !== 'string' || !uuid.test(item.id)) return null
-  if (demo) {
+  if (config.mode === 'demo') {
     return item.demo === true && Object.keys(item).length === 2
       ? { id: item.id, answers: demoAnswers, copy: false, email: '' }
       : null
   }
+  if (item.healthConsentText !== config.healthConsentText) return null
+  if (item.copy && !config.copyEnabled) return null
   if (!item.answers || typeof item.answers !== 'object' || Array.isArray(item.answers) ||
       typeof item.copy !== 'boolean' || typeof item.email !== 'string' ||
       (item.copy ? !validEmail(item.email) : item.email !== '')) return null
@@ -88,7 +118,7 @@ function validate(data: unknown, demo: boolean): Submission | null {
     }
   }
   if (Object.keys(item.answers).length !== activeAnswerFields(answers).length) return null
-  return { id: item.id, answers, copy: item.copy, email: item.email }
+  return { id: item.id, answers, copy: item.copy, email: item.email, healthConsentText: config.healthConsentText }
 }
 
 export async function onRequestPost({ request, env }: Context) {
@@ -99,11 +129,12 @@ export async function onRequestPost({ request, env }: Context) {
   if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') {
     return json({ status: 'invalid' }, 415)
   }
-  const validated = validate(await readJson(request).catch(() => null), settings.demo)
+  const validated = validate(await readJson(request).catch(() => null), settings.config)
   if (!validated) return json({ status: 'invalid' }, 400)
 
   const submission: Submission = validated
-  const { db, scriptUrl, mailSecret, demo } = settings
+  const { db, scriptUrl, mailSecret } = settings
+  const demo = settings.config.mode === 'demo'
   const ip = request.headers.get('CF-Connecting-IP')
   if (!ip) return json({ status: 'unavailable' }, 503)
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ClipboardCheck, LoaderCircle, Pencil, Send } from 'lucide-react'
 import { activeAnswerFields, formatAnswer } from '../questions'
 import { copyLabel, type SubmissionConfig } from '../submission'
@@ -14,10 +14,12 @@ type Props = {
   error: string
   onRetryConfig: () => void
   onEdit: (id: string) => void
-  onSubmit: () => void
+  onSubmit: (healthConsentText?: string) => void
 }
 
 export default function Review(props: Props) {
+  const consentText = props.config?.mode === 'live' ? props.config.healthConsentText : undefined
+  const [acceptedText, setAcceptedText] = useState<string>()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
   const rows = activeAnswerFields(props.answers).map(({ id, summary, step }) => ({
@@ -38,13 +40,18 @@ export default function Review(props: Props) {
             aria-label={`${label} ändern`}><Pencil size={16} aria-hidden="true" /></button>}
         </div>)}
       </dl>
-      {props.config && <p className="submission-privacy">{props.config.mode === 'demo' ? 'Beim Absenden erhält Rufima eine Test-E-Mail mit vordefinierten Beispieldaten. Deine Eingaben bleiben im Browser.' : 'Beim Absenden erhält Rufima deine Angaben. Eine Kopie erhältst du nur, wenn du sie angefordert hast.'}</p>}
+      {props.config && <p className="submission-privacy">{props.config.mode === 'demo' ? 'Beim Absenden erhält Rufima eine Test-E-Mail mit vordefinierten Beispieldaten. Deine Eingaben bleiben im Browser.' : 'Beim Absenden erhält Rufima deine Angaben.'}</p>}
+      {consentText && <label className="submission-privacy block">
+        <input type="checkbox" className="mr-2 align-middle" checked={acceptedText === consentText}
+          disabled={props.attempted} onChange={event => setAcceptedText(event.target.checked ? consentText : undefined)} />
+        {consentText}
+      </label>}
       {props.configError && <p className="submission-error" role="alert">Der E-Mail-Versand ist derzeit nicht verfügbar. Deine Angaben wurden nicht übermittelt. <button className="inline-action" onClick={props.onRetryConfig}>Erneut laden</button></p>}
       {props.error && <p className="submission-error" role="alert">{props.error}</p>}
       <div className="review-actions">
         {!props.attempted && <button className="back-button" onClick={() => props.onEdit('copy')}><ArrowLeft size={17} aria-hidden="true" /> Zurück</button>}
-        <button className="restart-button submit-button" disabled={props.busy || !props.config}
-          onClick={props.onSubmit} aria-busy={props.busy}>
+        <button className="restart-button submit-button" disabled={props.busy || !props.config || Boolean(consentText && acceptedText !== consentText)}
+          onClick={() => props.onSubmit(acceptedText)} aria-busy={props.busy}>
           {props.busy ? <LoaderCircle className="submission-spinner" size={18} aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
           {props.busy ? 'Wird übermittelt …' : 'Absenden'}
         </button>

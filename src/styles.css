@@ -275,3 +275,5 @@ h1 {
   .progress-category { font-size: 12px; line-height: 1.2; }
   .progress { gap: 3px; }
 }
+
+.privacy-link { color: #e2f1ff; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }

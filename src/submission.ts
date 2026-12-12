@@ -6,9 +6,12 @@ export type Submission = {
   answers: Record<string, string>
   copy: boolean
   email: string
+  healthConsentText?: string
 }
 
-export type SubmissionConfig = { mode: 'demo' | 'live' }
+export type SubmissionConfig =
+  | { mode: 'demo' }
+  | { mode: 'live'; privacyUrl: string; imprintUrl: string; copyEnabled: boolean; healthConsentText?: string }
 
 export function validEmail(value: string) {
   const local = value.split('@')[0]

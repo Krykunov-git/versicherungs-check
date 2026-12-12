@@ -125,6 +125,10 @@ export default function App() {
               <span className="brand-legal">GmbH &amp; Co. KG</span>
             </div>
           </div>
+          {mail.config?.mode === 'live' && <nav className="flex flex-wrap justify-center gap-x-3" aria-label="Rechtliche Hinweise">
+            <a className="privacy-link" href={mail.config.privacyUrl} target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a>
+            <a className="privacy-link" href={mail.config.imprintUrl} target="_blank" rel="noopener noreferrer">Impressum</a>
+          </nav>}
           <Progress step={Math.min(path.indexOf(step) + 1, total)} total={total}
             answered={answered} finished={reviewing} category={question?.category ?? completionCategory} />
         </header>
@@ -133,12 +137,12 @@ export default function App() {
             config={mail.config} configError={mail.configError} busy={mail.busy} attempted={mail.attempted}
             error={mail.error}
             onRetryConfig={mail.retryConfig} onEdit={editAnswer}
-            onSubmit={() => {
+            onSubmit={healthConsentText => {
               const fields = activeAnswerFields(answers)
               const completed = Object.fromEntries(fields.map(({ id }) => [id, answers[id]]))
-              void mail.submit({ answers: completed, copy: copy === true, email: copy ? email.trim() : '' })
+              void mail.submit({ answers: completed, copy: copy === true, email: copy ? email.trim() : '', healthConsentText })
             }} /> :
-          step === 'copy' ? <EmailCopy demo={mail.config?.mode !== 'live'} copy={copy} email={email} onChoose={chooseCopy}
+          step === 'copy' ? <EmailCopy copyEnabled={mail.config?.mode === 'live' && mail.config.copyEnabled} demo={mail.config?.mode !== 'live'} copy={copy} email={email} onChoose={chooseCopy}
             onEmail={setEmail} onContinue={openReview} onBack={goBack} /> :
           question && <Question key={question.id} question={question}
             value={drafts[question.id] ?? answers[question.id] ?? ''}
