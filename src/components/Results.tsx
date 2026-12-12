@@ -17,7 +17,7 @@ export default function Results({ outcome, onRestart }: { outcome: Outcome; onRe
         </div>
         <h1 id="result-title" tabIndex={-1} ref={heading}>Vielen Dank!</h1>
         {outcome === 'demo-sent' ? <p>Der Testdatensatz wurde erfolgreich an Rufima übermittelt.</p> :
-          <><p>Deine Angaben wurden erfolgreich übermittelt.</p><p>Wir werden uns mit dir in Verbindung setzen.</p></>}
+          <><p>Deine Angaben wurden erfolgreich an Rufima übermittelt.</p><p>Wir werden uns zeitnah bei dir melden.</p></>}
         {outcome === 'sent-with-copy' && <p>Eine Kopie deiner Antworten wurde an deine E-Mail-Adresse gesendet.</p>}
       </div>
       <button className="restart-button" onClick={onRestart}><RotateCcw size={17} aria-hidden="true" /> Neu starten</button>
