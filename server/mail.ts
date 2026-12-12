@@ -4,7 +4,7 @@ import { copyLabel, copyQuestion, type Submission } from '../src/submission'
 const escape = (text: string) => text.replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!)
 
-export function buildMail(submission: Submission, date: number, customer: boolean) {
+export function buildMail(submission: Submission, date: number, customer: boolean, demo: boolean) {
   const dateLabel = new Intl.DateTimeFormat('de-DE', {
     dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Berlin',
   }).format(date)
@@ -30,7 +30,7 @@ export function buildMail(submission: Submission, date: number, customer: boolea
 
   return {
     subject: title,
-    text: `rufima GmbH & Co. KG\n\n${title}\nAusgefüllt am ${dateLabel} (Europe/Berlin)\nGeschlossene Rufima-Demo – fiktive Angaben\n\n${text}`,
-    html: `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;background:#f3f8fc;font-family:Arial,sans-serif;color:#071c36"><div style="max-width:620px;margin:0 auto;padding:16px"><div style="background:#082d50;color:white;padding:22px;border-radius:16px 16px 0 0"><p style="margin:0;color:#e5f5ff;font-size:26px;font-weight:bold">rufima</p><p style="margin:4px 0 0;color:#e5f5ff">GmbH &amp; Co. KG</p></div><div style="background:white;padding:20px;border-radius:0 0 16px 16px"><h1 style="font-size:23px;margin:0 0 10px">${escape(title)}</h1><p style="color:#526b82">Ausgefüllt am ${escape(dateLabel)} (Europe/Berlin)</p><p style="color:#082d50;font-weight:bold">Geschlossene Rufima-Demo – fiktive Angaben</p>${sections}</div></div></body></html>`,
+    text: `rufima GmbH & Co. KG\n\n${title}\nAusgefüllt am ${dateLabel} (Europe/Berlin)${demo ? '\nRufima-Demo – fiktive Angaben' : ''}\n\n${text}`,
+    html: `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;background:#f3f8fc;font-family:Arial,sans-serif;color:#071c36"><div style="max-width:620px;margin:0 auto;padding:16px"><div style="background:#082d50;color:white;padding:22px;border-radius:16px 16px 0 0"><p style="margin:0;color:#e5f5ff;font-size:26px;font-weight:bold">rufima</p><p style="margin:4px 0 0;color:#e5f5ff">GmbH &amp; Co. KG</p></div><div style="background:white;padding:20px;border-radius:0 0 16px 16px"><h1 style="font-size:23px;margin:0 0 10px">${escape(title)}</h1><p style="color:#526b82">Ausgefüllt am ${escape(dateLabel)} (Europe/Berlin)</p>${demo ? '<p style="color:#082d50;font-weight:bold">Rufima-Demo – fiktive Angaben</p>' : ''}${sections}</div></div></body></html>`,
   }
 }

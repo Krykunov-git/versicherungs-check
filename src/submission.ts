@@ -8,7 +8,7 @@ export type Submission = {
   email: string
 }
 
-export type SubmissionConfig = { mode: 'live' }
+export type SubmissionConfig = { mode: 'demo' | 'live' }
 
 export function validEmail(value: string) {
   const local = value.split('@')[0]

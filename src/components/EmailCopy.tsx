@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Mail, X } from 'lucide-react'
 import { copyLabel, copyQuestion, validEmail } from '../submission'
 
 type Props = {
+  demo: boolean
   copy: boolean | null
   email: string
   onChoose: (copy: boolean) => void
@@ -11,7 +12,7 @@ type Props = {
   onBack: () => void
 }
 
-export default function EmailCopy({ copy, email, onChoose, onEmail, onContinue, onBack }: Props) {
+export default function EmailCopy({ demo, copy, email, onChoose, onEmail, onContinue, onBack }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const [showError, setShowError] = useState(false)
@@ -36,7 +37,7 @@ export default function EmailCopy({ copy, email, onChoose, onEmail, onContinue, 
         <div className="options options-pair">
           {[true, false].map(choice => {
             const Icon = choice ? Mail : X
-            return <button type="button" className="answer" key={String(choice)} aria-pressed={copy === choice}
+            return <button type="button" className="answer" key={String(choice)} aria-pressed={copy === choice} disabled={demo && choice}
               onClick={() => { setShowError(false); onChoose(choice) }}>
               <span className="answer-icon"><Icon size={19} aria-hidden="true" /></span>
               <span>{copyLabel(choice)}</span>
@@ -47,7 +48,8 @@ export default function EmailCopy({ copy, email, onChoose, onEmail, onContinue, 
           })}
         </div>
       </div>
-      {copy === true && <form className="email-form enter-forward" onSubmit={continueToReview} noValidate>
+      {demo && <p className="submission-privacy">In der Demo ist keine E-Mail-Kopie verfügbar.</p>}
+      {!demo && copy === true && <form className="email-form enter-forward" onSubmit={continueToReview} noValidate>
         <label htmlFor="copy-email">Deine E-Mail-Adresse</label>
         <input id="copy-email" ref={field} type="email" autoComplete="email" maxLength={254}
           placeholder="name@beispiel.de" required value={email} onChange={event => onEmail(event.target.value)}

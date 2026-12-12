@@ -138,14 +138,14 @@ export default function App() {
               const completed = Object.fromEntries(fields.map(({ id }) => [id, answers[id]]))
               void mail.submit({ answers: completed, copy: copy === true, email: copy ? email.trim() : '' })
             }} /> :
-          step === 'copy' ? <EmailCopy copy={copy} email={email} onChoose={chooseCopy}
+          step === 'copy' ? <EmailCopy demo={mail.config?.mode !== 'live'} copy={copy} email={email} onChoose={chooseCopy}
             onEmail={setEmail} onContinue={openReview} onBack={goBack} /> :
           question && <Question key={question.id} question={question}
             value={drafts[question.id] ?? answers[question.id] ?? ''}
             detail={followUpId ? drafts[followUpId] ?? answers[followUpId] ?? '' : ''}
             pending={pending} showBack={step !== path[0]} direction={direction}
             onDraft={recordDraft} onComplete={complete} onBack={goBack} />}
-        {step === path[0] && <p className="bu-demo-label">Geschlossene Demo · Bitte nur fiktive Angaben verwenden.</p>}
+        {step === path[0] && mail.config?.mode !== 'live' && <p className="bu-demo-label">Demo · Bitte nur fiktive Angaben verwenden.</p>}
         <footer className="survey-footer">
           <svg viewBox="0 0 640 84" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 69C157 72 220 58 299 34S545-13 640 17V84H0Z" fill="#22B6E9" />

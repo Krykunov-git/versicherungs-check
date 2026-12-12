@@ -38,7 +38,7 @@ export function useSubmission() {
         if (!response.ok) throw new Error()
         const data = await response.json() as SubmissionConfig
         if (controller.signal.aborted) return
-        if (data.mode !== 'live') throw new Error()
+        if (data.mode !== 'live' && data.mode !== 'demo') throw new Error()
         setConfig(data)
       } catch {
         if (!controller.signal.aborted) setConfigError(true)
@@ -58,15 +58,15 @@ export function useSubmission() {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id: submissionId.current }),
+        body: JSON.stringify(config.mode === 'demo' ? { demo: true, id: submissionId.current } : { ...data, id: submissionId.current }),
         signal: AbortSignal.timeout(45000),
       })
       const result = await response.json() as { status?: string; copySent?: boolean }
-      if (!response.ok || result.status !== 'sent' || result.copySent !== data.copy) {
+      if (!response.ok || result.status !== 'sent' || result.copySent !== (config.mode === 'live' && data.copy)) {
         setError(messages[result.status ?? ''] ?? 'Die Übermittlung konnte nicht bestätigt werden. Bitte versuche es erneut.')
         return
       }
-      setOutcome(result.copySent ? 'sent-with-copy' : 'sent')
+      setOutcome(config.mode === 'demo' ? 'demo-sent' : result.copySent ? 'sent-with-copy' : 'sent')
     } catch {
       setError('Die Übermittlung konnte nicht bestätigt werden. Bitte versuche es erneut.')
     } finally {
