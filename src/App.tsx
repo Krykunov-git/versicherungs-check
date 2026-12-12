@@ -115,11 +115,8 @@ export default function App() {
       <main className="main-content">
         <header className="survey-hero">
           <div className="brand">
-            <img className="brand-mark" src={`${import.meta.env.BASE_URL}rufima-mark.svg`} alt="" />
-            <div className="brand-wordmark">
-              <span className="brand-name">rufima</span>
-              <span className="brand-legal">GmbH &amp; Co. KG</span>
-            </div>
+            <span className="brand-name">rufima</span>
+            <span className="brand-caption">Freier Versicherungsmakler</span>
           </div>
         </header>
         <div className="survey-panel">

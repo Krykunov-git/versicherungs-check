@@ -75,11 +75,16 @@ h1:focus { outline: none; }
   box-shadow: 0 12px 36px #071b3666;
 }
 
-.brand { display: flex; align-items: flex-start; gap: 9px; color: white; }
-.brand-mark { width: 45px; height: auto; margin-top: 5px; flex: none; }
-.brand-wordmark { display: grid; }
-.brand-name { font-size: 34px; font-weight: 750; line-height: .96; letter-spacing: -.055em; }
-.brand-legal { font-size: 13px; font-weight: 550; line-height: 1.15; margin-top: 3px; }
+.brand {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: white;
+  text-align: center;
+  text-shadow: 0 2px 9px #071c3680;
+}
+.brand-name { font-size: clamp(36px, 5vw, 48px); font-weight: 750; line-height: .96; letter-spacing: -.055em; }
+.brand-caption { font-size: clamp(12px, 1.8vw, 15px); font-weight: 550; line-height: 1.2; }
 
 .progress {
   position: relative;
@@ -220,10 +225,6 @@ h1 {
 
 
 @media (min-width: 680px) and (min-height: 700px) {
-  .brand { gap: 12px; }
-  .brand-mark { width: 58px; margin-top: 7px; }
-  .brand-name { font-size: 43px; }
-  .brand-legal { font-size: 16px; }
   .progress { padding-top: 40px; }
   .progress-ring { width: 92px; }
   .progress-ring > span { font-size: 23px; }
