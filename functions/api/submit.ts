@@ -102,7 +102,7 @@ function validate(data: unknown, config: SubmissionConfig): Submission | null {
       ? { id: item.id, answers: demoAnswers, copy: false, email: '' }
       : null
   }
-  if (item.healthConsentText !== config.healthConsentText) return null
+  if (item.demo !== undefined || item.healthConsentText !== config.healthConsentText) return null
   if (item.copy && !config.copyEnabled) return null
   if (!item.answers || typeof item.answers !== 'object' || Array.isArray(item.answers) ||
       typeof item.copy !== 'boolean' || typeof item.email !== 'string' ||

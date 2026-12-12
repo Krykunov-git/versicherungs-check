@@ -73,3 +73,10 @@ Den Wortlaut erst nach Freigabe als `RUFIMA_HEALTH_CONSENT_TEXT` hinterlegen. Ei
 **Speicherdauer.** **[Fristen oder Kriterien für Anfrage, Mailpostfächer und sonstige beteiligte Systeme festlegen. Technischer Ist-Stand: D1 räumt alte Versandnachweise nach 30 Tagen bei nachfolgenden Anfragen auf; Apps Script räumt seine technischen Nachweise nach 24 Stunden bei nachfolgenden Anfragen auf. Anbieterprotokolle, E-Mail-Aufbewahrung und tatsächlich durchgesetzte Löschfristen separat prüfen.]**
 
 **Ihre Rechte.** Abhängig von den gesetzlichen Voraussetzungen stehen Ihnen Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch zu. Eine auf Einwilligung gestützte Verarbeitung kann mit Wirkung für die Zukunft widerrufen werden. Sie können sich bei einer Datenschutzaufsichtsbehörde beschweren. **[Zuständige Aufsichtsbehörde und die ergänzenden Informationen nach Art. 13 DSGVO bestätigen.]**
+
+#### Ablauf für den finalen Wechsel
+
+1. Freigabe und veröffentlichte Datenschutzhinweise dokumentieren. Den Versandweg an die Beratung und gegebenenfalls den getrennten Kopieversand bestätigen.
+2. In der Cloudflare-Produktionsumgebung die drei Rechtslinks prüfen und die freigegebenen Einstellungen für Einwilligung und Kopieversand hinterlegen.
+3. Erst danach `RUFIMA_LIVE_APPROVED=true` setzen und die bestehende Produktionsversion neu bereitstellen. `GET /api/submit` muss dann `mode: "live"` liefern. Die bisherige Website-Adresse bleibt gleich.
+4. Eine ausdrücklich als Test gekennzeichnete fiktive Anfrage im Kundenmodus absenden. Prüfen, dass der tatsächliche Inhalt des Testformulars bei Rufima ankommt, keine Demo-Hinweise erscheinen und ein wiederholter Request keine zweite E-Mail auslöst.
