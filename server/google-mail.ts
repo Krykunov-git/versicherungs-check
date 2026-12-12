@@ -7,7 +7,7 @@ type Mail = {
   html: string
 }
 
-export type MailResult = 'sent' | 'busy' | 'quota' | 'uncertain' | 'unavailable'
+export type MailResult = 'sent' | 'busy' | 'quota' | 'uncertain' | 'unavailable' | 'mail_auth' | 'mail_invalid' | 'mail_gateway'
 
 export async function hmac(secret: string, value: string) {
   const encoder = new TextEncoder()
@@ -48,8 +48,10 @@ export async function sendGoogleMail(url: string, secret: string, mail: Mail): P
       response = await fetch(redirect, { redirect: 'error', signal })
     }
 
-    if (!response.ok || !response.headers.get('Content-Type')?.includes('application/json')) return 'unavailable'
+    if (!response.ok || !response.headers.get('Content-Type')?.includes('application/json')) return 'mail_gateway'
     const result = await response.json() as { status?: string; id?: string; kind?: string }
+    if (result.status === 'unauthorized') return 'mail_auth'
+    if (result.status === 'invalid') return 'mail_invalid'
     if (result.id !== mail.id || result.kind !== mail.kind) return 'unavailable'
     switch (result.status) {
       case 'sent':
